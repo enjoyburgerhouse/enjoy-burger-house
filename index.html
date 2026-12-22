@@ -59,7 +59,8 @@ h1{font-family:var(--serif);font-weight:500;text-transform:uppercase;font-size:c
 h1 em{font-style:normal;color:var(--green-pale)}
 .hero-sub{font-family:var(--sans);font-weight:300;font-size:clamp(22px,3.2vw,32px);letter-spacing:.05em;color:#efe9dc;margin:28px auto 0;max-width:720px;line-height:1.4}
 .hero-meta{margin:24px auto 0;font-size:12px;font-weight:400;letter-spacing:.3em;text-indent:.3em;text-transform:uppercase;color:var(--muted);line-height:1.8;text-wrap:balance}
-.hero-cta{margin-top:38px;padding:16px 38px;font-size:13.5px;box-shadow:0 16px 40px rgba(0,0,0,.45)}
+.hero-actions{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:38px}
+.hero-cta{padding:16px 30px;font-size:13.5px;box-shadow:0 16px 40px rgba(0,0,0,.45)}
 /* su telefono la hero è 1cm più corta: il banner scorrevole sale di 1cm e si vede intero nella prima schermata */
 @media(max-width:640px){.hero{min-height:calc(100svh - 132px - 1cm)}.hero-in{padding:96px 0 68px;transform:none}#locale{padding-top:104px}.hero-kicker{font-size:11px}.hero-meta{font-size:11px;letter-spacing:.2em;text-indent:.2em}.hero-bg img{object-position:center 36%}}
 
@@ -326,7 +327,10 @@ input[type="text"],input[type="tel"]{width:100%;min-height:52px;background:#100e
       <h1>Enjoy<em>.</em></h1>
       <p class="hero-sub">Dove l’hamburger incontra l’eleganza.</p>
       <p class="hero-meta">Burger artigianali · Fritti &amp; antipasti · Gin &amp; More · Dolci</p>
-      <a class="btn btn-glass hero-cta" href="#menu">Vedi il nostro menù</a>
+      <div class="hero-actions">
+        <a class="btn btn-glass hero-cta" href="#menu">Vedi il nostro menù</a>
+        <a class="btn btn-y hero-cta" href="https://enjoyburgerhouse.it/ordina/">Ordina</a>
+      </div>
     </div>
   </div>
 
