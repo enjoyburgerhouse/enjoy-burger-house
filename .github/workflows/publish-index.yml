@@ -1,4 +1,4 @@
-name: Pubblica index
+name: Pubblica sito e asporto
 on: push
 permissions:
   contents: write
@@ -7,13 +7,14 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
       - run: |
-          git show 8d5a2b7:enjoy-burger-house.html > index.html
+          if [ ! -f enjoy-burger-house.html ] || [ ! -f ordina-enjoy-burger-house.html ]; then echo "Sorgenti non presenti"; exit 0; fi
+          mv -f enjoy-burger-house.html index.html
+          mkdir -p ordina
+          mv -f ordina-enjoy-burger-house.html ordina/index.html
           rm .github/workflows/publish-index.yml
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add index.html .github/workflows/publish-index.yml
-          git commit -m "Pubblica sito scritte sottolineate come index.html"
+          git add -A
+          git commit -m "Pubblica sito e asporto corretti"
           git push
