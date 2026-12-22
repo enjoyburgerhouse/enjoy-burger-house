@@ -40,6 +40,12 @@ img{display:block;max-width:100%} a{color:inherit}
 /* tasti quasi senza riempimento: solo vetro molto sfocato, contorno bianco */
 .btn-glass,.btn-glass-ghost{background:rgba(255,255,255,.02);border-color:rgba(255,255,255,.55);color:#fff;backdrop-filter:blur(36px) saturate(1.1);-webkit-backdrop-filter:blur(36px) saturate(1.1);text-shadow:0 1px 10px rgba(0,0,0,.65);box-shadow:inset 0 1px 0 rgba(255,255,255,.28)}
 .btn-glass:hover,.btn-glass-ghost:hover{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.75);color:#fff}
+/* tasti delicati: niente riempimento pieno, solo contorno sottile e vetro leggero */
+.btn-delicate{background:rgba(14,13,9,.30);border-color:rgba(245,241,232,.32);color:var(--ivory);font-weight:400;letter-spacing:.14em;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);text-shadow:0 1px 8px rgba(0,0,0,.55);box-shadow:none}
+.btn-delicate:hover{background:rgba(14,13,9,.44);border-color:rgba(201,177,138,.65);color:#fff}
+.btn-delicate-gold{border-color:rgba(185,160,123,.58);color:var(--green-pale);background:rgba(185,160,123,.10)}
+.btn-delicate-gold:hover{background:rgba(185,160,123,.18);border-color:rgba(220,196,156,.8);color:var(--green-pale)}
+.btn-delicate:focus-visible{outline:1px solid var(--green-soft);outline-offset:3px}
 .btn-sm{min-height:40px;padding:9px 18px;font-size:12px}
 @media(max-width:760px){.nav{display:none}}
 @media(max-width:480px){.brand{font-size:13px;letter-spacing:.16em;gap:10px}.brand img{width:38px;height:38px}.brand span{letter-spacing:.16em}}
@@ -59,8 +65,8 @@ h1{font-family:var(--serif);font-weight:500;text-transform:uppercase;font-size:c
 h1 em{font-style:normal;color:var(--green-pale)}
 .hero-sub{font-family:var(--sans);font-weight:300;font-size:clamp(22px,3.2vw,32px);letter-spacing:.05em;color:#efe9dc;margin:28px auto 0;max-width:720px;line-height:1.4}
 .hero-meta{margin:24px auto 0;font-size:12px;font-weight:400;letter-spacing:.3em;text-indent:.3em;text-transform:uppercase;color:var(--muted);line-height:1.8;text-wrap:balance}
-.hero-actions{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:38px}
-.hero-cta{padding:16px 30px;font-size:13.5px;box-shadow:0 16px 40px rgba(0,0,0,.45)}
+.hero-actions{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:34px}
+.hero-cta{min-height:46px;padding:13px 27px;font-size:12.5px;box-shadow:0 10px 28px rgba(0,0,0,.28)}
 /* su telefono la hero è 1cm più corta: il banner scorrevole sale di 1cm e si vede intero nella prima schermata */
 @media(max-width:640px){.hero{min-height:calc(100svh - 132px - 1cm)}.hero-in{padding:96px 0 68px;transform:none}#locale{padding-top:104px}.hero-kicker{font-size:11px}.hero-meta{font-size:11px;letter-spacing:.2em;text-indent:.2em}.hero-bg img{object-position:center 36%}}
 
@@ -102,7 +108,7 @@ h2 em{font-style:normal;color:var(--green-pale)}
 .ms-arrow{font-size:24px;line-height:1;color:var(--green-soft);text-align:center;transition:transform .2s,color .2s}
 .ms-link:hover .ms-arrow,.ms-link:focus-visible .ms-arrow{transform:translateX(4px);color:var(--green-pale)}
 section[id]{scroll-margin-top:88px}
-@media(max-width:640px){.ms-link{grid-template-columns:1fr 20px;gap:12px;padding:17px 8px;margin-inline:-8px}.menu-sum h3{font-size:20px}.stickybar .btn{font-size:12px;letter-spacing:.1em;padding-inline:10px}}
+@media(max-width:640px){.ms-link{grid-template-columns:1fr 20px;gap:12px;padding:17px 8px;margin-inline:-8px}.menu-sum h3{font-size:20px}.stickybar .btn{font-size:11.5px;letter-spacing:.09em;padding-inline:10px}.hero-cta{padding-inline:22px}}
 @media(max-width:860px){.manifesto{grid-template-columns:1fr;gap:44px}}
 @media(prefers-reduced-motion:reduce){.ms-arrow{transition:none}.ms-link:hover .ms-arrow{transform:none}}
 
@@ -170,10 +176,13 @@ footer .big em{font-style:normal;color:var(--green-pale)}
 .foot-links a{min-height:44px;display:inline-flex;align-items:center;padding:10px 20px;border:1px solid var(--line);border-radius:999px;text-decoration:none;font-size:12px;font-weight:500;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
 .foot-links a:hover{color:var(--green-pale);border-color:var(--green-mid)}
 footer small{display:block;margin-top:40px;color:var(--dim);font-weight:300;line-height:1.8;font-size:14px}
-.stickybar{position:fixed;left:0;right:0;bottom:0;z-index:60;display:flex;gap:10px;padding:12px 16px calc(12px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));background:rgba(255,255,255,.02);backdrop-filter:blur(36px) saturate(1.1);-webkit-backdrop-filter:blur(36px) saturate(1.1);border-top:1px solid rgba(255,255,255,.25)}
-.stickybar .btn{white-space:nowrap}
-.stickybar .btn{flex:1}
-@media(min-width:761px){.stickybar{left:50%;right:auto;transform:translateX(-50%);bottom:calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));width:min(520px,calc(100% - 32px));padding:10px;border:1px solid rgba(255,255,255,.3);border-radius:999px;box-shadow:0 18px 44px rgba(0,0,0,.5)}}
+/* barra fissa: nascosta nella prima schermata (dove ci sono già i due tasti), compare scorrendo */
+.stickybar{position:fixed;left:0;right:0;bottom:0;z-index:60;display:none;gap:10px;padding:12px 16px calc(12px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));background:rgba(14,13,9,.38);backdrop-filter:blur(24px) saturate(1.05);-webkit-backdrop-filter:blur(24px) saturate(1.05);border-top:1px solid rgba(245,241,232,.16)}
+.stickybar.show{display:flex;animation:stickyIn .35s ease}
+@keyframes stickyIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+.stickybar .btn{white-space:nowrap;flex:1;min-height:44px;padding:10px 16px;font-size:12px}
+@media(min-width:761px){.stickybar{left:50%;right:auto;transform:translateX(-50%);bottom:calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));width:min(520px,calc(100% - 32px));padding:10px;border:1px solid rgba(245,241,232,.2);border-radius:999px;box-shadow:0 14px 36px rgba(0,0,0,.42)}@keyframes stickyIn{from{opacity:0;transform:translate(-50%,14px)}to{opacity:1;transform:translate(-50%,0)}}}
+@media(prefers-reduced-motion:reduce){.stickybar.show{animation:none}}
 @media(max-width:760px){footer{padding-bottom:170px}}
 
 /* ordine online (prova) */
@@ -328,8 +337,8 @@ input[type="text"],input[type="tel"]{width:100%;min-height:52px;background:#100e
       <p class="hero-sub">Dove l’hamburger incontra l’eleganza.</p>
       <p class="hero-meta">Burger artigianali · Fritti &amp; antipasti · Gin &amp; More · Dolci</p>
       <div class="hero-actions">
-        <a class="btn btn-glass hero-cta" href="#menu">Vedi il nostro menù</a>
-        <a class="btn btn-y hero-cta" href="https://enjoyburgerhouse.it/ordina/">Ordina</a>
+        <a class="btn btn-delicate btn-delicate-gold hero-cta" href="https://enjoyburgerhouse.it/ordina/">Ordina asporto</a>
+        <a class="btn btn-delicate hero-cta" href="#menu">Vai al menù</a>
       </div>
     </div>
   </div>
@@ -520,8 +529,8 @@ input[type="text"],input[type="tel"]{width:100%;min-height:52px;background:#100e
 </div>
 
 <div class="stickybar">
-  <a class="btn btn-glass" href="#menu">Vedi il nostro menù</a>
-  <a class="btn btn-glass-ghost" href="#dove-siamo">Dove siamo</a>
+  <a class="btn btn-delicate btn-delicate-gold" href="https://enjoyburgerhouse.it/ordina/">Ordina asporto</a>
+  <a class="btn btn-delicate" href="#menu">Vai al menù</a>
 </div>
 
 <script>
@@ -531,6 +540,14 @@ input[type="text"],input[type="tel"]{width:100%;min-height:52px;background:#100e
   var words=["Aperto la sera 19:00 – 23:00","Martedì chiuso","Aperto la sera 19:00 – 23:00","Martedì chiuso","Aperto la sera 19:00 – 23:00","Martedì chiuso"];
   var half=words.map(function(w){return "<span>"+w+"</span><span><b>ENJOY</b></span>";}).join("");
   document.getElementById("strip").innerHTML=half+half;
+
+  /* barra fissa: compare solo dopo la prima schermata, così i tasti non si ripetono */
+  var sticky=document.querySelector(".stickybar"), heroEl=document.querySelector(".hero");
+  if(sticky&&heroEl&&"IntersectionObserver" in window){
+    new IntersectionObserver(function(entries){
+      sticky.classList.toggle("show",!entries[0].isIntersecting);
+    },{threshold:0,rootMargin:"-120px 0px 0px 0px"}).observe(heroEl);
+  }else if(sticky){sticky.classList.add("show");}
 
 
   /* booking builder */
