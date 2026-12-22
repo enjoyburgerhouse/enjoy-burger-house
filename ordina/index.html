@@ -79,10 +79,10 @@ h1 em{font-style:normal;color:var(--gold-pale)}
 .top-info b{color:var(--gold-pale);font-weight:500}
 .catnav{display:flex;gap:8px;overflow-x:auto;padding:2px 0 14px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 .catnav::-webkit-scrollbar{display:none}
-.catnav a{flex:none;color:var(--muted);text-decoration:none;border:1px solid var(--line);border-radius:999px;
+.catnav button{flex:none;color:var(--muted);background:none;border:1px solid var(--line);border-radius:999px;
   padding:9px 18px;font-size:13px;font-weight:500;letter-spacing:.12em;text-transform:uppercase;min-height:38px;
   display:inline-flex;align-items:center}
-.catnav a:hover{color:var(--gold-pale);border-color:var(--gold-mid)}
+.catnav button:hover{color:var(--gold-pale);border-color:var(--gold-mid)}
 
 main{padding-bottom:calc(120px + var(--safe-bottom))}
 .mode-note{color:var(--muted);font-weight:300;font-size:15px;line-height:1.65;margin:22px 0 0}
@@ -470,8 +470,14 @@ Array.prototype.forEach.call(document.querySelectorAll("[data-mode]"),function(b
 /* ===== menù ===== */
 var nav=$("catNav"), list=$("menuList");
 CATS.forEach(function(cat){
-  var a=document.createElement("a"); a.href="#cat-"+cat.id; a.textContent=cat.title; nav.appendChild(a);
+  /* pulsante, non link-ancora: un href="#cat-…" dentro l'app/webview
+     naviga via dalla pagina e apre una pagina bianca */
+  var a=document.createElement("button"); a.type="button"; a.textContent=cat.title; nav.appendChild(a);
   var sec=document.createElement("section"); sec.className="cat"; sec.id="cat-"+cat.id;
+  a.addEventListener("click",function(){
+    var reduce=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    sec.scrollIntoView({behavior:reduce?"auto":"smooth",block:"start"});
+  });
   sec.innerHTML="<h2>"+esc(cat.title)+'</h2><div class="cat-rule" aria-hidden="true"></div>';
   cat.items.forEach(function(pr){
     var b=document.createElement("button"); b.type="button"; b.className="item";
