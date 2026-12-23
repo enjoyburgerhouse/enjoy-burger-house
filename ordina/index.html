@@ -946,6 +946,7 @@ function createCheckout(btn,errEl){
       var url=d.hostedCheckoutUrl||d.checkoutUrl||d.url||(d.checkout&&d.checkout.hostedCheckoutUrl)||(d.data&&d.data.hostedCheckoutUrl)||"";
       if(res.status>=200&&res.status<300&&/^https:\/\//.test(url)){
         btn.innerHTML='<span class="spin"></span>Apertura pagamento…';
+        try{localStorage.setItem('enjoyPendingOrder',JSON.stringify({reference:d.reference||'',at:Date.now()}));}catch(e){}
         window.location.href=url;
         return;
       }
@@ -1049,14 +1050,13 @@ function paidWhatsAppText(){
 }
 function verifyCheckout(){
   var id=payState.orderId;
-  var q="ordine="+encodeURIComponent(id)+"&checkoutId="+encodeURIComponent(id)+
-        "&checkout_id="+encodeURIComponent(id)+"&id="+encodeURIComponent(id);
+  var q="ordine="+encodeURIComponent(id);
   fetch(PAY_BASE+"/verify-checkout?"+q,{headers:{"Accept":"application/json"}})
     .then(function(r){return r.json().catch(function(){return null;}).then(function(d){return {status:r.status,data:d};});})
     .then(function(res){
       var d=res.data||{};
       if(paidStatus(d)==="PAID"){
-        payState.data=d; view="paid";
+        payState.data=d; view="paid"; try{localStorage.removeItem('enjoyPendingOrder');}catch(e){}
         var o=deepOrder(d);
         if(o.mode==="delivery"||o.deliverySlot)mode="consegna";
         else if(o.mode==="pickup")mode="asporto";
@@ -1130,7 +1130,7 @@ function openCart(keepScroll){
       });
       fetchCalendar(mode,false);
       ft.innerHTML='<button class="btn btn-gold" type="button" id="payBtn">Paga · '+eur(total())+"</button>"+
-        '<p class="pay-note">Dopo il pagamento, conferma l’ordine su WhatsApp.</p>';
+        '<p class="pay-note">Dopo il pagamento SumUp torna su questa pagina: vedrai la conferma e il pulsante WhatsApp.</p>';
       $("payBtn").addEventListener("click",function(){
         saveForm();
         var err=$("formErr"),msg="";
@@ -1193,6 +1193,8 @@ setMode("asporto",false);
 (function(){
   var q=new URLSearchParams(window.location.search);
   var pag=q.get("pagamento");
+  if(pag===null){try{var pend=JSON.parse(localStorage.getItem('enjoyPendingOrder')||'null');
+    if(pend&&pend.reference&&Date.now()-pend.at<86400000){payState.orderId=pend.reference;view="verify";openCart();verifyCheckout();}}catch(e){}}
   if(pag!==null){
     payState.orderId=q.get("ordine")||q.get("checkoutId")||q.get("checkout_id")||q.get("id")||"";
     if(!payState.orderId){
