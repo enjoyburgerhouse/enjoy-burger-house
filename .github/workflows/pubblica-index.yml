@@ -1,0 +1,16 @@
+name: Pubblica index
+on: push
+permissions:
+  contents: write
+jobs:
+  pubblica:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git mv enjoy-burger-house.html index.html
+          git rm .github/workflows/pubblica-index.yml
+          git commit -m "Pubblica index.html con avviso WhatsApp prenotazione"
+          git push
