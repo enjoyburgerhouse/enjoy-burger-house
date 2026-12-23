@@ -48,8 +48,15 @@ img{display:block;max-width:100%} a{color:inherit}
 .text-link:hover{color:#ffd27a;text-decoration-color:#ffd27a}
 .text-link:focus-visible{outline:2px solid #f2b33d;outline-offset:3px}
 .btn-sm{min-height:40px;padding:9px 18px;font-size:12px}
+/* Prenota in alto a destra: piccola e delicata, stesso font Cinzel e
+   stessa sottolineatura sfumata delle scritte nella hero */
+.prenota-link{position:relative;flex:none;display:inline-flex;align-items:center;min-height:44px;padding:10px 6px;font-family:var(--serif);font-weight:400;font-size:13px;letter-spacing:.3em;text-transform:uppercase;color:#ffffff;text-decoration:none;text-shadow:0 2px 14px rgba(0,0,0,.9);transition:color .2s}
+.prenota-link::after{content:"";position:absolute;left:8%;right:8%;bottom:7px;height:1px;background:linear-gradient(90deg,transparent,currentColor 30%,currentColor 70%,transparent);opacity:.75;transition:opacity .2s}
+.prenota-link:hover{color:#f5f1e8}.prenota-link:hover::after{opacity:1}
+.prenota-link:focus-visible{outline:2px solid #f2b33d;outline-offset:3px}
 @media(max-width:760px){.nav{display:none}}
-@media(max-width:480px){.brand{font-size:13px;letter-spacing:.16em;gap:10px}.brand img{width:38px;height:38px}.brand span{letter-spacing:.16em}}
+@media(max-width:640px){.brand{font-size:12.5px;letter-spacing:.14em}.brand span{letter-spacing:.14em}.prenota-link{font-size:12px;letter-spacing:.22em;padding-inline:4px}}
+@media(max-width:480px){.brand{font-size:13px;letter-spacing:.16em;gap:10px}.brand img{width:38px;height:38px}.brand span{letter-spacing:.16em}.prenota-link{font-size:12px;letter-spacing:.2em}}
 @media(max-width:400px){.brand span{display:none}}
 
 /* hero */
@@ -83,12 +90,19 @@ h1 em{font-style:normal;color:var(--green-pale)}
 /* su telefono la hero è 1cm più corta: il banner scorrevole sale di 1cm e si vede intero nella prima schermata */
 @media(max-width:640px){.hero{min-height:calc(100svh - 132px - 1cm)}.hero-in{padding:96px 0 68px;transform:none}#locale{padding-top:104px}.hero-kicker{font-size:11px}.hero-meta{font-size:11px;letter-spacing:.2em;text-indent:.2em}.hero-bg img{object-position:center 36%}}
 
-/* marquee */
-.strip{border-block:1px solid var(--line);overflow:hidden;background:var(--coal)}
-.strip-track{display:flex;gap:0;width:max-content;animation:slide 30s linear infinite}
-.strip span{padding:18px 26px;font-family:var(--serif);font-weight:400;text-transform:uppercase;letter-spacing:.26em;font-size:14px;color:var(--muted);white-space:nowrap}
+/* banner scorrevole: testo già nell'HTML (si vede subito, senza aspettare
+   il JavaScript), altezza minima garantita e due metà identiche che
+   scorrono in loop. translate3d + will-change tengono l'animazione sul
+   compositor: su Safari non si blocca e non sparisce. */
+.strip{border-block:1px solid var(--line);overflow:hidden;background:var(--coal);min-height:56px;display:flex;align-items:center}
+.strip-track{display:flex;gap:0;width:max-content;flex:none;transform:translate3d(0,0,0);will-change:transform;backface-visibility:hidden;-webkit-backface-visibility:hidden;animation:slide 30s linear infinite;animation-play-state:running}
+.strip-half{display:flex;flex:none}
+.strip span{flex:none;padding:18px 26px;font-family:var(--serif);font-weight:400;text-transform:uppercase;letter-spacing:.26em;font-size:14px;color:var(--muted);white-space:nowrap}
 .strip b{color:var(--green-soft);font-family:var(--serif);font-weight:500;font-size:14px;letter-spacing:.26em}
-@keyframes slide{to{transform:translateX(-50%)}}
+@keyframes slide{from{transform:translate3d(0,0,0)}to{transform:translate3d(-50%,0,0)}}
+/* schermi bassi: la hero si stringe un poco, così il banner resta
+   intero nella prima schermata invece di finire sotto il bordo */
+@media(max-width:640px) and (max-height:760px){.hero-in{padding-top:84px}.hero-sub{margin-top:18px}.hero-meta{margin-top:16px}.hero-actions{margin-top:40px;transform:translateY(.9cm)}}
 @media(prefers-reduced-motion:reduce){.strip-track{animation:none}html{scroll-behavior:auto}}
 
 section{padding:104px 0}
@@ -191,9 +205,9 @@ footer .big em{font-style:normal;color:var(--green-pale)}
 .foot-links a:hover{color:var(--green-pale);border-color:var(--green-mid)}
 footer small{display:block;margin-top:40px;color:var(--dim);font-weight:300;line-height:1.8;font-size:14px}
 /* barra fissa: nascosta nella prima schermata (dove ci sono già i due tasti), compare scorrendo */
-.stickybar{position:fixed;left:0;right:0;bottom:0;z-index:60;display:none;gap:18px;padding:6px 20px calc(6px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));background:rgba(14,13,9,.52);backdrop-filter:blur(24px) saturate(1.05);-webkit-backdrop-filter:blur(24px) saturate(1.05);border-top:1px solid rgba(245,241,232,.14)}
-.stickybar.show{display:flex;animation:stickyIn .35s ease}
-@keyframes stickyIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+.stickybar{position:fixed;left:0;right:0;bottom:0;z-index:60;display:none;gap:18px;padding:6px 20px calc(6px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));background:rgba(14,13,9,.84);backdrop-filter:blur(14px) saturate(1.05);-webkit-backdrop-filter:blur(14px) saturate(1.05);border-top:1px solid rgba(245,241,232,.14);}
+.stickybar.show{display:flex;animation:stickyIn .3s ease}
+@keyframes stickyIn{from{opacity:0;transform:translate3d(0,14px,0)}to{opacity:1;transform:translate3d(0,0,0)}}
 /* barra che spunta scorrendo: scritte più piccole e delicate, stesso font/colori
    di quelle sopra nella hero e stessa sottolineatura sfumata ai bordi, non intera */
 .stickybar .text-link{position:relative;white-space:nowrap;flex:1;min-height:48px;font-weight:400;font-size:clamp(11.5px,3.3vw,15px);letter-spacing:.28em;padding-inline:10px;text-decoration:none}
@@ -203,7 +217,7 @@ footer small{display:block;margin-top:40px;color:var(--dim);font-weight:300;line
 .stickybar .text-link-gold:hover{color:#ffb84d}
 .stickybar .text-link-menu:hover{color:#f5f1e8}
 @media(max-width:380px){.stickybar{gap:10px;padding-inline:12px}.stickybar .text-link{letter-spacing:.18em;padding-inline:4px}}
-@media(min-width:761px){.stickybar{left:50%;right:auto;transform:translateX(-50%);bottom:calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));width:min(480px,calc(100% - 32px));padding:4px 22px;border:1px solid rgba(245,241,232,.16);border-radius:4px;box-shadow:0 14px 36px rgba(0,0,0,.42)}@keyframes stickyIn{from{opacity:0;transform:translate(-50%,14px)}to{opacity:1;transform:translate(-50%,0)}}}
+@media(min-width:761px){.stickybar{left:50%;right:auto;transform:translate3d(-50%,0,0);bottom:calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));width:min(480px,calc(100% - 32px));padding:4px 22px;border:1px solid rgba(245,241,232,.16);border-radius:4px;box-shadow:0 14px 36px rgba(0,0,0,.42)}@keyframes stickyIn{from{opacity:0;transform:translate3d(-50%,14px,0)}to{opacity:1;transform:translate3d(-50%,0,0)}}}
 @media(prefers-reduced-motion:reduce){.stickybar.show{animation:none}}
 @media(max-width:760px){footer{padding-bottom:170px}}
 
@@ -346,6 +360,7 @@ input[type="text"],input[type="tel"]{width:100%;min-height:52px;background:#100e
     <nav class="nav">
       <a href="#locale">Il locale</a><a href="#menu">Menù</a><a class="launch-hidden" href="#ordina" aria-hidden="true" tabindex="-1">Ordina da asporto</a><a href="#serata">La serata</a><a href="#dove-siamo">Dove siamo</a>
     </nav>
+    <a class="prenota-link" id="prenotaLink" href="#prenota">Prenota</a>
   </div>
 </header>
 
@@ -365,7 +380,7 @@ input[type="text"],input[type="tel"]{width:100%;min-height:52px;background:#100e
     </div>
   </div>
 
-  <div class="strip" aria-hidden="true"><div class="strip-track" id="strip"></div></div>
+  <div class="strip" aria-hidden="true"><div class="strip-track" id="strip"><div class="strip-half"><span>Aperto la sera 19:00 – 23:00</span><span><b>ENJOY</b></span><span>Martedì chiuso</span><span><b>ENJOY</b></span><span>Aperto la sera 19:00 – 23:00</span><span><b>ENJOY</b></span><span>Martedì chiuso</span><span><b>ENJOY</b></span><span>Aperto la sera 19:00 – 23:00</span><span><b>ENJOY</b></span><span>Martedì chiuso</span><span><b>ENJOY</b></span></div><div class="strip-half"><span>Aperto la sera 19:00 – 23:00</span><span><b>ENJOY</b></span><span>Martedì chiuso</span><span><b>ENJOY</b></span><span>Aperto la sera 19:00 – 23:00</span><span><b>ENJOY</b></span><span>Martedì chiuso</span><span><b>ENJOY</b></span><span>Aperto la sera 19:00 – 23:00</span><span><b>ENJOY</b></span><span>Martedì chiuso</span><span><b>ENJOY</b></span></div></div></div>
 
   <!-- MANIFESTO -->
   <section id="locale" class="wm">
@@ -438,7 +453,7 @@ input[type="text"],input[type="tel"]{width:100%;min-height:52px;background:#100e
     </div>
   </section>
 
-  <!-- DOVE SIAMO / CONTATTI: pannello prenotazione nascosto al lancio (launch-hidden), solo menù pubblico -->
+  <!-- DOVE SIAMO / CONTATTI: pannello prenotazione nascosto finché non si tocca Prenota in alto a destra -->
   <section class="book-sec wm launch" id="dove-siamo">
     <div class="wrap book">
       <div>
@@ -457,7 +472,7 @@ input[type="text"],input[type="tel"]{width:100%;min-height:52px;background:#100e
         </div>
       </div>
 
-      <div class="panel launch-hidden" aria-hidden="true">
+      <div class="panel launch-hidden" id="prenota" tabindex="-1" aria-hidden="true">
         <h3>Prenota in 20 secondi</h3>
         <p>Lascia nome e cognome, scegli persone, giorno e ora: ti prepariamo il messaggio WhatsApp già scritto. Tu premi invia, noi confermiamo.</p>
         <div class="field name-grid">
@@ -558,18 +573,39 @@ input[type="text"],input[type="tel"]{width:100%;min-height:52px;background:#100e
 <script>
 (function(){
   "use strict";
-  /* marquee */
-  var words=["Aperto la sera 19:00 – 23:00","Martedì chiuso","Aperto la sera 19:00 – 23:00","Martedì chiuso","Aperto la sera 19:00 – 23:00","Martedì chiuso"];
-  var half=words.map(function(w){return "<span>"+w+"</span><span><b>ENJOY</b></span>";}).join("");
-  document.getElementById("strip").innerHTML=half+half;
+  /* banner scorrevole: il testo è già nell'HTML. Qui si riavvia solo
+     l'animazione quando si torna sulla pagina (tasto indietro / scheda
+     riaperta), momento in cui Safari a volte la lascia ferma. */
+  var stripTrack=document.getElementById("strip");
+  function restartStrip(){
+    if(!stripTrack||window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+    stripTrack.style.animation="none";
+    void stripTrack.offsetWidth;
+    stripTrack.style.animation="";
+  }
 
-  /* barra fissa: compare solo dopo la prima schermata, così i tasti non si ripetono */
+  /* barra fissa: compare solo dopo la prima schermata, così i tasti non
+     si ripetono. Lo stato si ricalcola dalla posizione di scorrimento a
+     ogni scroll, ridimensionamento e ritorno sulla pagina: non resta
+     mai nascosta o bloccata a metà. */
   var sticky=document.querySelector(".stickybar"), heroEl=document.querySelector(".hero");
-  if(sticky&&heroEl&&"IntersectionObserver" in window){
-    new IntersectionObserver(function(entries){
-      sticky.classList.toggle("show",!entries[0].isIntersecting);
-    },{threshold:0,rootMargin:"-120px 0px 0px 0px"}).observe(heroEl);
-  }else if(sticky){sticky.classList.add("show");}
+  function updateSticky(){
+    if(!sticky)return;
+    var limit=heroEl?Math.max(320,heroEl.offsetHeight-160):320;
+    var y=window.pageYOffset||document.documentElement.scrollTop||0;
+    sticky.classList.toggle("show",y>limit);
+  }
+  var ticking=false;
+  window.addEventListener("scroll",function(){
+    if(ticking)return; ticking=true;
+    window.requestAnimationFrame(function(){ticking=false;updateSticky();});
+  },{passive:true});
+  window.addEventListener("resize",updateSticky);
+  window.addEventListener("pageshow",function(){updateSticky();restartStrip();});
+  document.addEventListener("visibilitychange",function(){
+    if(!document.hidden){updateSticky();restartStrip();}
+  });
+  updateSticky();
 
 
   /* booking builder */
@@ -624,6 +660,27 @@ input[type="text"],input[type="tel"]{width:100%;min-height:52px;background:#100e
     bookBtn.textContent="Prenota su WhatsApp · "+people+(people===8?"+":"")+" pers. · "+time;
   }
   update();
+
+  /* Prenota in alto a destra: apre il pannello di prenotazione
+     (nascosto finché non lo si chiede) e ci scorre sopra */
+  var prenotaLink=document.getElementById("prenotaLink"),
+      prenotaPanel=document.getElementById("prenota");
+  function openBooking(scroll){
+    if(!prenotaPanel)return;
+    prenotaPanel.classList.remove("launch-hidden");
+    prenotaPanel.removeAttribute("aria-hidden");
+    var sec=prenotaPanel.closest(".book-sec");
+    if(sec)sec.classList.remove("launch");
+    if(scroll){
+      var reduced=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      prenotaPanel.scrollIntoView({behavior:reduced?"auto":"smooth",block:"center"});
+      prenotaPanel.focus({preventScroll:true});
+    }
+  }
+  if(prenotaLink)prenotaLink.addEventListener("click",function(e){
+    e.preventDefault(); openBooking(true);
+  });
+  if(window.location.hash==="#prenota")openBooking(false);
 
   /* ===== ordine online (prova) ===== */
   var PRODUCTS=[
