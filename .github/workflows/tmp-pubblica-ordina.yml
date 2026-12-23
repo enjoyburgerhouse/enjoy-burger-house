@@ -1,0 +1,22 @@
+name: tmp-pubblica-ordina-v7
+on:
+  push:
+    paths: ["ordina-index-v7.html"]
+permissions:
+  contents: write
+jobs:
+  pubblica:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          test -s ordina-index-v7.html
+          mkdir -p ordina
+          mv ordina-index-v7.html ordina/index.html
+          rm .github/workflows/tmp-pubblica-ordina.yml
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git diff --cached --stat
+          git commit -m "Pubblica ordina/index.html v7"
+          git push
