@@ -243,7 +243,7 @@ a.btn{text-decoration:none}
       <button class="choice" type="button" data-mode="consegna">
         <svg class="ic" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5.5" cy="17.5" r="3.2"/><circle cx="18.5" cy="17.5" r="3.2"/><path d="M5.5 17.5 9 10h5l2.2 4.2M9 10 7.6 6.2H5M14 10l1.6-3.4h2.6l1.7 7.7M8.7 17.5h6.6"/></svg>
         <h2>Consegna a domicilio</h2>
-        <p>Solo Gioia Tauro, minimo <b>20</b>, consegna <b>5</b>.<br>Fasce <b>20:00–22:40</b>, max 2 ogni 20 minuti.</p>
+        <p>Solo Gioia Tauro, minimo <b>20 euro</b>, consegna <b>5 euro</b>.<br>Fasce <b>20:00–22:40</b>, max 2 ogni 20 minuti.</p>
       </button>
     </div>
     <p class="home-foot">19:00–23:00 · martedì chiuso<br>Via Giuseppe Lomoro 40</p>
@@ -487,7 +487,7 @@ function setMode(m,goMenu){
   $("topInfo").innerHTML = m==="asporto" ? "Ritiro · Via Giuseppe Lomoro 40 · <b>scegli giorno e orario</b>" : "Consegna · Gioia Tauro · <b>fasce 20:00–22:40</b>";
   $("modeNote").innerHTML = m==="asporto"
     ? "<b>Asporto</b> · ritiro in Via Giuseppe Lomoro 40, gratis e senza minimo. Al carrello scegli giorno e orario dal calendario dei prossimi 14 giorni (martedì chiuso)."
-    : "<b>Consegna a domicilio</b> · solo Gioia Tauro, minimo "+DELIVERY_MIN+", consegna "+DELIVERY_FEE+" (trasporto 3,50 + packaging 1,50). Al carrello scegli il giorno dal calendario dei prossimi 14 giorni e la fascia dalle 20:00 alle 22:40: massimo 2 consegne ogni 20 minuti, le fasce piene risultano occupate.";
+    : "<b>Consegna a domicilio</b> · solo Gioia Tauro, minimo "+DELIVERY_MIN+" euro, consegna "+DELIVERY_FEE+" euro (trasporto 3,50 euro + packaging 1,50 euro). Al carrello scegli il giorno dal calendario dei prossimi 14 giorni e la fascia dalle 20:00 alle 22:40: massimo 2 consegne ogni 20 minuti, le fasce piene risultano occupate.";
   fetchCalendar(m,false);
   if(goMenu){
     $("homeView").hidden=true; $("menuView").hidden=false;
