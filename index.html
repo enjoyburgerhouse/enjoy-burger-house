@@ -48,32 +48,36 @@ img{display:block;max-width:100%} a{color:inherit}
 .text-link:hover{color:#ffd27a;text-decoration-color:#ffd27a}
 .text-link:focus-visible{outline:2px solid #f2b33d;outline-offset:3px}
 .btn-sm{min-height:40px;padding:9px 18px;font-size:12px}
-/* Prenota in alto a destra: piccola e delicata, stesso font Cinzel e
-   stessa sottolineatura sfumata delle scritte nella hero */
-.prenota-link{position:relative;flex:none;display:inline-flex;align-items:center;min-height:44px;padding:10px 6px;font-family:var(--serif);font-weight:400;font-size:13px;letter-spacing:.3em;text-transform:uppercase;color:#ffffff;text-decoration:none;text-shadow:0 2px 14px rgba(0,0,0,.9);transition:color .2s}
-.prenota-link::after{content:"";position:absolute;left:8%;right:8%;bottom:7px;height:1px;background:linear-gradient(90deg,transparent,currentColor 30%,currentColor 70%,transparent);opacity:.75;transition:opacity .2s}
+/* Prenota al centro della hero, sotto lo slogan: piccola e delicata,
+   stesso font Cinzel e stessa sottolineatura sfumata delle altre scritte */
+.hero-prenota{margin-top:26px;text-align:center}
+.prenota-link{position:relative;display:inline-flex;align-items:center;min-height:44px;padding:10px 14px 10px calc(14px + .34em);font-family:var(--serif);font-weight:400;font-size:14px;letter-spacing:.34em;text-transform:uppercase;color:var(--green-pale);text-decoration:none;text-shadow:0 2px 14px rgba(0,0,0,.9);transition:color .2s}
+.prenota-link::after{content:"";position:absolute;left:14%;right:14%;bottom:7px;height:1px;background:linear-gradient(90deg,transparent,currentColor 30%,currentColor 70%,transparent);opacity:.75;transition:opacity .2s}
 .prenota-link:hover{color:#f5f1e8}.prenota-link:hover::after{opacity:1}
 .prenota-link:focus-visible{outline:2px solid #f2b33d;outline-offset:3px}
 @media(max-width:760px){.nav{display:none}}
-@media(max-width:640px){.brand{font-size:12.5px;letter-spacing:.14em}.brand span{letter-spacing:.14em}.prenota-link{font-size:12px;letter-spacing:.22em;padding-inline:4px}}
-@media(max-width:480px){.brand{font-size:13px;letter-spacing:.16em;gap:10px}.brand img{width:38px;height:38px}.brand span{letter-spacing:.16em}.prenota-link{font-size:12px;letter-spacing:.2em}}
+@media(max-width:640px){.brand{font-size:12.5px;letter-spacing:.14em}.brand span{letter-spacing:.14em}.hero-prenota{margin-top:22px}}
+@media(max-width:480px){.brand{font-size:13px;letter-spacing:.16em;gap:10px}.brand img{width:38px;height:38px}.brand span{letter-spacing:.16em}.prenota-link{font-size:13px;letter-spacing:.3em;padding-left:calc(14px + .3em)}}
 @media(max-width:400px){.brand span{display:none}}
 
 /* hero */
-.hero{position:relative;min-height:min(calc(66svh + 38px),658px);display:flex;flex-direction:column;justify-content:center;overflow:hidden}
+.hero{position:relative;min-height:min(calc(66svh + 86px),706px);display:flex;flex-direction:column;justify-content:center;overflow:hidden}
 .hero-bg{position:absolute;inset:0}
 .hero-bg picture{display:block;height:100%}
 .hero-bg img{width:100%;height:100%;object-fit:cover;object-position:center 34%}
 .hero-bg::after{content:"";position:absolute;inset:0;background:
   linear-gradient(180deg,rgba(14,13,9,.90) 0%,rgba(14,13,9,.56) 34%,rgba(14,13,9,.66) 58%,var(--black) 97%),
   radial-gradient(75% 60% at 50% 44%,rgba(14,13,9,.66) 0%,rgba(14,13,9,.38) 55%,rgba(14,13,9,.78) 100%)}
-.hero-in{position:relative;z-index:2;text-align:center;padding:104px 0 68px;transform:translateY(-2.5svh)}
+.hero-in{position:relative;z-index:2;text-align:center;padding:104px 0 54px;transform:translateY(-2.5svh)}
 .hero-kicker{font-size:12px;font-weight:500;letter-spacing:.42em;text-indent:.42em;text-transform:uppercase;color:var(--green-soft);margin:0 0 22px}
 h1{font-family:var(--serif);font-weight:500;text-transform:uppercase;font-size:clamp(64px,19vw,196px);line-height:.95;margin:0;letter-spacing:.1em;text-indent:.1em;text-shadow:0 6px 44px rgba(0,0,0,.7)}
 h1 em{font-style:normal;color:var(--green-pale)}
 .hero-sub{font-family:var(--sans);font-weight:300;font-size:clamp(22px,3.2vw,32px);letter-spacing:.05em;color:#efe9dc;margin:28px auto 0;max-width:720px;line-height:1.4}
 .hero-meta{margin:24px auto 0;font-size:12px;font-weight:400;letter-spacing:.3em;text-indent:.3em;text-transform:uppercase;color:var(--muted);line-height:1.8;text-wrap:balance}
-.hero-actions{display:flex;flex-wrap:nowrap;gap:0 36px;justify-content:center;margin-top:82px;transform:translateY(1.6cm)}
+/* un bel po' più in basso, sulla striscia nera sopra la barra scorrevole:
+   lontane dal gruppo Enjoy/Prenota, circa a metà tra la posizione di prima
+   e la barra (la hero è più alta di 48px, così non si attaccano alla barra) */
+.hero-actions{display:flex;flex-wrap:nowrap;gap:0 36px;justify-content:center;margin-top:34px;transform:translateY(2.35cm)}
 /* hero: stesso font/stile della scritta BURGER HOUSE in alto (Cinzel, peso 400),
    una arancione e una chiara, più larghe (spaziatura lettere e area) e con
    sottolineatura sfumata ai bordi, come la lineetta del menù asporto (.cat-rule) */
@@ -88,7 +92,7 @@ h1 em{font-style:normal;color:var(--green-pale)}
 @media(max-width:480px){.hero-actions .text-link{letter-spacing:.22em}}
 @media(max-width:380px){.hero-actions{gap:0 10px}.hero-actions .text-link{letter-spacing:.14em;padding-inline:4px}}
 /* su telefono la hero è 1cm più corta: il banner scorrevole sale di 1cm e si vede intero nella prima schermata */
-@media(max-width:640px){.hero{min-height:calc(100svh - 132px - 1cm)}.hero-in{padding:96px 0 68px;transform:none}#locale{padding-top:104px}.hero-kicker{font-size:11px}.hero-meta{font-size:11px;letter-spacing:.2em;text-indent:.2em}.hero-bg img{object-position:center 36%}}
+@media(max-width:640px){.hero{min-height:calc(100svh - 84px - 1cm)}.hero-in{padding:96px 0 54px;transform:none}.hero-actions{transform:translateY(2.75cm)}#locale{padding-top:104px}.hero-kicker{font-size:11px}.hero-meta{font-size:11px;letter-spacing:.2em;text-indent:.2em}.hero-bg img{object-position:center 36%}}
 
 /* banner scorrevole: testo già nell'HTML (si vede subito, senza aspettare
    il JavaScript), altezza minima garantita e due metà identiche che
@@ -102,7 +106,7 @@ h1 em{font-style:normal;color:var(--green-pale)}
 @keyframes slide{from{transform:translate3d(0,0,0)}to{transform:translate3d(-50%,0,0)}}
 /* schermi bassi: la hero si stringe un poco, così il banner resta
    intero nella prima schermata invece di finire sotto il bordo */
-@media(max-width:640px) and (max-height:760px){.hero-in{padding-top:84px}.hero-sub{margin-top:18px}.hero-meta{margin-top:16px}.hero-actions{margin-top:40px;transform:translateY(.9cm)}}
+@media(max-width:640px) and (max-height:760px){.hero-in{padding-top:84px;padding-bottom:44px}.hero-sub{margin-top:18px}.hero-meta{margin-top:16px}.hero-prenota{margin-top:12px}.prenota-link{min-height:40px}.hero-actions{margin-top:8px;transform:translateY(1.75cm)}}
 @media(prefers-reduced-motion:reduce){.strip-track{animation:none}html{scroll-behavior:auto}}
 
 section{padding:104px 0}
@@ -193,7 +197,44 @@ select,input[type="date"]{width:100%;min-height:52px;background:#100e0b;color:va
 .panel .btn{width:100%}
 .panel .alt{display:block;text-align:center;margin-top:16px;color:var(--muted);font-weight:300;font-size:15px;text-decoration:none;padding:8px}
 .panel .alt:hover{color:var(--green-pale)}
+/* prenotazione tavoli: persone → calendario 14 giorni → turni */
+.book-step{display:flex;align-items:baseline;gap:12px;margin-bottom:12px}
+.book-step .n{font-family:var(--serif);font-size:13px;color:var(--green-soft);letter-spacing:.1em}
+.book-step label{margin:0}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:7px}
+.cal-day{display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 2px 9px;border:1px solid rgba(245,241,232,.22);border-radius:6px;background:transparent;color:var(--ivory);font-family:var(--sans);cursor:pointer;transition:border-color .2s,background .2s}
+.cal-day .dow{font-size:10.5px;font-weight:500;letter-spacing:.18em;text-transform:uppercase;color:var(--muted)}
+.cal-day .num{font-family:var(--serif);font-size:20px;font-weight:500;line-height:1.15}
+.cal-day .mon{font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
+.cal-day .st{font-size:10px;font-weight:500;letter-spacing:.1em;text-transform:uppercase;color:#9db98a;margin-top:3px}
+.cal-day:hover:not(:disabled){border-color:var(--green-mid)}
+.cal-day[aria-pressed="true"]{background:var(--green);border-color:var(--green-mid);color:#171410}
+.cal-day[aria-pressed="true"] .dow,.cal-day[aria-pressed="true"] .mon{color:rgba(23,20,16,.65)}
+.cal-day[aria-pressed="true"] .st{color:#3d5228}
+.cal-day:disabled{opacity:.38;cursor:not-allowed}
+.cal-day:disabled .st{color:#c08a7d}
+.cal-status{color:var(--muted);font-weight:300;font-size:15px;line-height:1.65;margin:0}
+.cal-status button{background:none;border:0;padding:4px 0;color:var(--green-pale);font-family:var(--sans);font-size:15px;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+.slot-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:8px}
+.slot{display:flex;flex-direction:column;align-items:center;gap:3px;padding:13px 6px 11px;border:1px solid rgba(245,241,232,.25);border-radius:6px;background:transparent;color:var(--ivory);font-family:var(--sans);cursor:pointer;transition:border-color .2s,background .2s}
+.slot .t{font-family:var(--serif);font-size:19px;font-weight:500;letter-spacing:.05em}
+.slot .s{font-size:10.5px;font-weight:500;letter-spacing:.14em;text-transform:uppercase;color:#9db98a}
+.slot:hover:not(:disabled){border-color:var(--green-mid)}
+.slot[aria-pressed="true"]{background:var(--green);border-color:var(--green-mid);color:#171410}
+.slot[aria-pressed="true"] .s{color:#3d5228}
+.slot:disabled{opacity:.4;cursor:not-allowed}
+.slot:disabled .s{color:#c08a7d}
+.book-note{color:var(--dim);font-weight:300;font-size:14px;line-height:1.65;margin:12px 0 0}
+.book-summary{border:1px solid var(--line);border-radius:6px;background:rgba(185,160,123,.06);padding:16px 18px;color:var(--muted);font-weight:300;font-size:15.5px;line-height:1.7;margin-bottom:18px}
+.book-summary b{color:var(--ivory);font-weight:500}
+.book-done{text-align:center;padding:14px 4px 4px}
+.book-done .tick{width:68px;height:68px;margin:0 auto 20px;border-radius:50%;border:1px solid var(--green-mid);display:flex;align-items:center;justify-content:center;font-size:30px;color:var(--green-pale)}
+.book-done h4{font-family:var(--serif);text-transform:uppercase;letter-spacing:.06em;font-size:23px;font-weight:500;margin:0 0 12px}
+.book-done p{color:var(--muted);font-weight:300;line-height:1.75;margin:0 0 14px}
+.book-done .code{font-family:var(--serif);letter-spacing:.18em;color:var(--green-pale)}
+.btn[disabled]{opacity:.55;cursor:wait;transform:none}
 @media(max-width:860px){.book{grid-template-columns:1fr;gap:48px}.panel{padding:32px 24px}}
+@media(max-width:480px){.cal-grid{gap:5px}.cal-day{padding:8px 1px 7px}.cal-day .num{font-size:17px}.cal-day .dow{font-size:9.5px;letter-spacing:.1em}.cal-day .st{font-size:8.5px;letter-spacing:.04em}.slot-grid{grid-template-columns:repeat(3,1fr)}}
 
 /* footer + sticky mobile bar */
 footer{padding:64px 0 160px;border-top:1px solid var(--line);text-align:center}
@@ -360,7 +401,6 @@ input[type="text"],input[type="tel"]{width:100%;min-height:52px;background:#100e
     <nav class="nav">
       <a href="#locale">Il locale</a><a href="#menu">Menù</a><a class="launch-hidden" href="#ordina" aria-hidden="true" tabindex="-1">Ordina da asporto</a><a href="#serata">La serata</a><a href="#dove-siamo">Dove siamo</a>
     </nav>
-    <a class="prenota-link" id="prenotaLink" href="#prenota">Prenota</a>
   </div>
 </header>
 
@@ -373,6 +413,7 @@ input[type="text"],input[type="tel"]{width:100%;min-height:52px;background:#100e
       <h1>Enjoy<em>.</em></h1>
       <p class="hero-sub">Dove l’hamburger incontra l’eleganza.</p>
       <p class="hero-meta">Burger artigianali · Fritti &amp; antipasti · Gin &amp; More · Dolci</p>
+      <div class="hero-prenota"><a class="prenota-link" id="prenotaLink" href="#prenota">Prenota</a></div>
       <div class="hero-actions">
         <a class="text-link text-link-gold" href="https://enjoyburgerhouse.it/ordina/">Ordina asporto</a>
         <a class="text-link text-link-menu" href="#menu">Vai al menù</a>
@@ -453,7 +494,7 @@ input[type="text"],input[type="tel"]{width:100%;min-height:52px;background:#100e
     </div>
   </section>
 
-  <!-- DOVE SIAMO / CONTATTI: pannello prenotazione nascosto finché non si tocca Prenota in alto a destra -->
+  <!-- DOVE SIAMO / CONTATTI: pannello prenotazione nascosto finché non si tocca Prenota nella hero -->
   <section class="book-sec wm launch" id="dove-siamo">
     <div class="wrap book">
       <div>
@@ -473,33 +514,51 @@ input[type="text"],input[type="tel"]{width:100%;min-height:52px;background:#100e
       </div>
 
       <div class="panel launch-hidden" id="prenota" tabindex="-1" aria-hidden="true">
-        <h3>Prenota in 20 secondi</h3>
-        <p>Lascia nome e cognome, scegli persone, giorno e ora: ti prepariamo il messaggio WhatsApp già scritto. Tu premi invia, noi confermiamo.</p>
-        <div class="field name-grid">
-          <div>
-            <label for="bookFirst">Nome</label>
-            <input type="text" id="bookFirst" autocomplete="given-name" autocapitalize="words" placeholder="Es. Mario">
+        <h3>Prenota il tavolo</h3>
+        <p>Scegli quante persone siete: nel calendario vedi i giorni e i turni davvero liberi. Invia la richiesta, noi la confermiamo.</p>
+        <div id="bookForm">
+          <div class="field">
+            <div class="book-step"><span class="n">01</span><label>Quanti siete?</label></div>
+            <div class="chips" id="people" role="group" aria-label="Numero di persone"></div>
+            <p class="book-note">Siete più di 8? Chiamaci al <a href="tel:+393465800126">346 580 0126</a> e troviamo la soluzione.</p>
           </div>
-          <div>
-            <label for="bookLast">Cognome</label>
-            <input type="text" id="bookLast" autocomplete="family-name" autocapitalize="words" placeholder="Es. Rossi">
+          <div class="field">
+            <div class="book-step"><span class="n">02</span><label>Che giorno?</label></div>
+            <p class="cal-status" id="calStatus" aria-live="polite">Prima scegli quante persone siete, poi qui compaiono i prossimi 14 giorni con i posti liberi.</p>
+            <div class="cal-grid" id="calGrid" role="group" aria-label="Calendario dei prossimi 14 giorni"></div>
           </div>
+          <div class="field" id="slotField" hidden>
+            <div class="book-step"><span class="n">03</span><label>A che ora?</label></div>
+            <div class="slot-grid" id="times" role="group" aria-label="Turni disponibili"></div>
+            <p class="book-note">Turni 20:00 · 20:30 · 21:00 · 21:30 · 21:45 — il tavolo resta vostro per circa 1 ora e 30, poi torna libero per chi viene dopo.</p>
+          </div>
+          <div class="field name-grid">
+            <div>
+              <label for="bookFirst">Nome</label>
+              <input type="text" id="bookFirst" autocomplete="given-name" autocapitalize="words" placeholder="Es. Mario">
+            </div>
+            <div>
+              <label for="bookLast">Cognome</label>
+              <input type="text" id="bookLast" autocomplete="family-name" autocapitalize="words" placeholder="Es. Rossi">
+            </div>
+          </div>
+          <div class="field">
+            <label for="bookPhone">Telefono</label>
+            <input type="tel" id="bookPhone" autocomplete="tel" inputmode="tel" placeholder="Es. 333 1234567">
+          </div>
+          <div class="book-summary" id="bookSummary" hidden></div>
+          <p class="form-err" id="bookErr" aria-live="polite" style="margin:0 0 16px"></p>
+          <button class="btn btn-y" type="button" id="bookBtn">Invia richiesta di prenotazione</button>
+          <a class="alt" id="bookWa" href="https://wa.me/393465800126" target="_blank" rel="noopener" hidden>Non riesci a inviare? Scrivici su WhatsApp →</a>
         </div>
-        <p class="form-err" id="bookErr" aria-live="polite" style="margin:-10px 0 18px"></p>
-        <div class="field">
-          <label>Quanti siete?</label>
-          <div class="chips" id="people"></div>
+        <div class="book-done" id="bookDone" hidden>
+          <div class="tick" aria-hidden="true">✓</div>
+          <h4>Richiesta inviata</h4>
+          <p id="bookDoneText"></p>
+          <p>Il tavolo è <b style="color:var(--ivory);font-weight:500">da confermare</b>: ti richiamiamo noi al numero che hai lasciato. Se vuoi, avvisaci anche su WhatsApp.</p>
+          <a class="btn btn-y" id="bookDoneWa" href="https://wa.me/393465800126" target="_blank" rel="noopener">Avvisa su WhatsApp</a>
+          <a class="alt" href="#prenota" id="bookAgain">Fai un’altra prenotazione</a>
         </div>
-        <div class="field">
-          <label for="day">Che giorno?</label>
-          <input type="date" id="day">
-        </div>
-        <div class="field">
-          <label>A che ora?</label>
-          <div class="chips" id="times"></div>
-        </div>
-        <a class="btn btn-y" id="bookBtn" href="#" target="_blank" rel="noopener">Prenota su WhatsApp</a>
-        <a class="alt launch-hidden" href="#ordina" aria-hidden="true" tabindex="-1">Preferisci l’asporto? Ordina da asporto →</a>
       </div>
     </div>
   </section>
@@ -608,60 +667,274 @@ input[type="text"],input[type="tel"]{width:100%;min-height:52px;background:#100e
   updateSticky();
 
 
-  /* booking builder */
-  var people=2, time="20:30";
+  /* ===== prenotazione tavoli: persone → calendario 14 giorni → turni =====
+     Sala: 10 tavoli da 2/3, 6 da 3/4, 1 da 7/8; tavolo occupato 1h30.
+     Disponibilità e riserva arrivano dal backend (Netlify Functions):
+     GET  table-availability?people=N  → calendario 14 giorni, turni liberi/occupati
+     POST table-booking                → riserva il tavolo (da confermare) */
+  var BOOK_API="https://enjoy-payments.netlify.app/.netlify/functions/";
+  var BOOK_WA="393465800126"; /* WhatsApp prenotazioni: numero del locale */
+  var TURNS=["20:00","20:30","21:00","21:30","21:45"];
+  var bk={people:null,days:null,date:null,time:null,loading:false,token:0,sent:false};
   var peopleEl=document.getElementById("people"), timesEl=document.getElementById("times"),
-      dayEl=document.getElementById("day"), bookBtn=document.getElementById("bookBtn"),
+      calGrid=document.getElementById("calGrid"), calStatus=document.getElementById("calStatus"),
+      slotField=document.getElementById("slotField"), bookBtn=document.getElementById("bookBtn"),
       bookFirst=document.getElementById("bookFirst"), bookLast=document.getElementById("bookLast"),
-      bookErr=document.getElementById("bookErr");
-  function chip(parent,label,value,current,onPick){
-    var b=document.createElement("button");
-    b.className="chip"; b.type="button"; b.textContent=label;
-    b.setAttribute("aria-pressed", value===current ? "true":"false");
-    b.addEventListener("click",function(){
-      Array.prototype.forEach.call(parent.children,function(c){c.setAttribute("aria-pressed","false");});
-      b.setAttribute("aria-pressed","true"); onPick(value);
-    });
-    parent.appendChild(b);
+      bookPhone=document.getElementById("bookPhone"), bookErr=document.getElementById("bookErr"),
+      bookSummary=document.getElementById("bookSummary"), bookWa=document.getElementById("bookWa"),
+      bookForm=document.getElementById("bookForm"), bookDone=document.getElementById("bookDone");
+
+  function bkErr(msg){bookErr.textContent=msg||"";bookErr.classList.toggle("show",!!msg);}
+  function pad(n){return (n<10?"0":"")+n;}
+  function isoOf(d){return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());}
+  function parseDay(s){var p=String(s||"").slice(0,10).split("-");return p.length===3?new Date(+p[0],+p[1]-1,+p[2],12):null;}
+  function fmtDay(iso){var d=parseDay(iso);return d?d.toLocaleDateString("it-IT",{weekday:"long",day:"numeric",month:"long"}):iso;}
+  /* chiusure note del locale: martedì, 24–25 dic, 31 dic–1 gen */
+  function knownClosed(d){
+    if(!d)return false;
+    if(d.getDay()===2)return true;
+    var m=d.getMonth()+1,dd=d.getDate();
+    return (m===12&&(dd===24||dd===25||dd===31))||(m===1&&dd===1);
   }
-  [2,3,4,5,6,8].forEach(function(n){ chip(peopleEl, n===8?"8+":String(n), n, people, function(v){people=v;update();}); });
-  ["19:30","20:00","20:30","21:00","21:30","22:00"].forEach(function(t){ chip(timesEl,t,t,time,function(v){time=v;update();}); });
 
-  var today=new Date(), iso=today.toISOString().slice(0,10);
-  dayEl.min=iso; dayEl.value=iso;
-  dayEl.addEventListener("change",update);
-  [bookFirst,bookLast].forEach(function(el){
-    el.addEventListener("input",function(){
-      el.removeAttribute("aria-invalid");
-      if(bookFirst.value.trim()&&bookLast.value.trim()){bookErr.textContent="";bookErr.classList.remove("show");}
-      update();
+  /* normalizza la risposta del backend, qualunque sia la sua forma */
+  function normSlot(raw){
+    if(typeof raw==="string")return {time:raw.slice(0,5),available:true,remaining:null};
+    if(!raw||typeof raw!=="object")return null;
+    var t=String(raw.time||raw.orario||raw.ora||raw.slot||"").slice(0,5);
+    if(!/^\d{2}:\d{2}$/.test(t))return null;
+    var rem=(raw.remaining!=null?raw.remaining:(raw.left!=null?raw.left:(raw.tables!=null?raw.tables:(raw.posti!=null?raw.posti:null))));
+    var av;
+    if(typeof raw.available==="boolean")av=raw.available;
+    else if(typeof raw.libero==="boolean")av=raw.libero;
+    else if(typeof raw.free==="boolean")av=raw.free;
+    else if(raw.status||raw.stato)av=/liber|avail|free|open/i.test(String(raw.status||raw.stato));
+    else if(rem!=null)av=+rem>0;
+    else av=true;
+    if(rem!=null&&+rem<=0)av=false;
+    return {time:t,available:av,remaining:rem!=null?+rem:null};
+  }
+  function normDays(data){
+    var list=null;
+    if(Array.isArray(data))list=data;
+    else if(data&&typeof data==="object")list=data.days||data.calendar||data.calendario||data.availability||data.disponibilita||data.results||null;
+    if(!Array.isArray(list))return null;
+    var out=[];
+    list.forEach(function(raw){
+      if(!raw||typeof raw!=="object")return;
+      var iso=String(raw.date||raw.day||raw.data||raw.giorno||"").slice(0,10);
+      var d=parseDay(iso); if(!d)return;
+      var rawSlots=raw.slots||raw.times||raw.orari||raw.turni||raw.hours||[];
+      var byTime={};
+      (Array.isArray(rawSlots)?rawSlots:[]).forEach(function(s){var n=normSlot(s);if(n)byTime[n.time]=n;});
+      var closed=raw.closed===true||raw.chiuso===true||knownClosed(d);
+      var todayIso=isoOf(new Date()), now=new Date();
+      var slots=TURNS.map(function(t){
+        var s=byTime[t]||{time:t,available:false,remaining:null};
+        if(closed)s.available=false;
+        if(iso===todayIso){var hp=t.split(":");if(now.getHours()*60+now.getMinutes()>=+hp[0]*60+ +hp[1])s.available=false;}
+        return s;
+      });
+      out.push({date:iso,closed:closed,slots:slots,anyFree:slots.some(function(s){return s.available;})});
     });
-  });
-  bookBtn.addEventListener("click",function(e){
-    var first=bookFirst.value.trim(), last=bookLast.value.trim();
-    if(first&&last)return;
-    e.preventDefault();
-    bookErr.textContent=!first&&!last
-      ? "Scrivi nome e cognome, così sappiamo a chi tenere il tavolo."
-      : (!first ? "Manca il nome: scrivilo, così sappiamo a chi tenere il tavolo."
-                : "Manca il cognome: scrivilo, così sappiamo a chi tenere il tavolo.");
-    bookErr.classList.add("show");
-    if(!first)bookFirst.setAttribute("aria-invalid","true");
-    if(!last)bookLast.setAttribute("aria-invalid","true");
-    (!first?bookFirst:bookLast).focus();
-  });
+    out.sort(function(a,b){return a.date<b.date?-1:1;});
+    return out.length?out:null;
+  }
 
-  function update(){
-    var d=dayEl.value?new Date(dayEl.value+"T12:00:00"):today;
-    var giorno=d.toLocaleDateString("it-IT",{weekday:"long",day:"numeric",month:"long"});
+  function renderPeople(){
+    peopleEl.innerHTML="";
+    [2,3,4,5,6,7,8].forEach(function(n){
+      var b=document.createElement("button");
+      b.className="chip";b.type="button";b.textContent=String(n);
+      b.setAttribute("aria-pressed",bk.people===n?"true":"false");
+      b.setAttribute("aria-label",n+" persone");
+      b.addEventListener("click",function(){
+        if(bk.people===n)return;
+        bk.people=n;bk.time=null;bkErr("");
+        renderPeople();loadAvailability();
+      });
+      peopleEl.appendChild(b);
+    });
+  }
+  function renderCalendar(){
+    calGrid.innerHTML="";
+    if(!bk.days){slotField.hidden=true;return;}
+    bk.days.forEach(function(day){
+      var d=parseDay(day.date);
+      var b=document.createElement("button");
+      b.className="cal-day";b.type="button";
+      b.disabled=!day.anyFree;
+      b.setAttribute("aria-pressed",bk.date===day.date?"true":"false");
+      b.setAttribute("aria-label",fmtDay(day.date)+(day.closed?", chiuso":(day.anyFree?", orari liberi":", tutto pieno")));
+      b.innerHTML='<span class="dow">'+d.toLocaleDateString("it-IT",{weekday:"short"}).replace(".","")+'</span>'+
+        '<span class="num">'+d.getDate()+'</span>'+
+        '<span class="mon">'+d.toLocaleDateString("it-IT",{month:"short"}).replace(".","")+'</span>'+
+        '<span class="st">'+(day.closed?"Chiuso":(day.anyFree?"Libero":"Pieno"))+'</span>';
+      b.addEventListener("click",function(){
+        bk.date=day.date;bk.time=null;bkErr("");
+        renderCalendar();renderSlots();renderSummary();
+      });
+      calGrid.appendChild(b);
+    });
+    renderSlots();
+  }
+  function renderSlots(){
+    var day=null;
+    (bk.days||[]).forEach(function(x){if(x.date===bk.date)day=x;});
+    slotField.hidden=!day;
+    timesEl.innerHTML="";
+    if(!day)return;
+    day.slots.forEach(function(s){
+      var b=document.createElement("button");
+      b.className="slot";b.type="button";b.disabled=!s.available;
+      b.setAttribute("aria-pressed",bk.time===s.time?"true":"false");
+      var label=!s.available?"Occupato":(s.remaining===1?"Ultimo tavolo":(s.remaining!=null&&s.remaining>1?s.remaining+" tavoli":"Libero"));
+      b.setAttribute("aria-label","Ore "+s.time+", "+label.toLowerCase());
+      b.innerHTML='<span class="t">'+s.time+'</span><span class="s">'+label+'</span>';
+      b.addEventListener("click",function(){bk.time=s.time;bkErr("");renderSlots();renderSummary();});
+      timesEl.appendChild(b);
+    });
+  }
+  function renderSummary(){
+    if(bk.people&&bk.date&&bk.time){
+      bookSummary.hidden=false;
+      bookSummary.innerHTML="Tavolo per <b>"+bk.people+" persone</b> · <b>"+fmtDay(bk.date)+"</b> · ore <b>"+bk.time+"</b><br>La richiesta resta da confermare: ti richiamiamo noi.";
+      bookBtn.textContent="Invia richiesta · "+bk.people+" pers. · "+bk.time;
+    }else{
+      bookSummary.hidden=true;
+      bookBtn.textContent="Invia richiesta di prenotazione";
+    }
+    updateWaFallback();
+  }
+  function waMsg(sent){
     var nome=(bookFirst.value.trim()+" "+bookLast.value.trim()).trim();
-    var msg="Ciao Enjoy! "+(nome?"Sono "+nome+" e vorrei":"Vorrei")+" prenotare un tavolo per "+people+(people===8?"+":"")+" persone "+giorno+" alle "+time+". Grazie!";
-    bookBtn.href="https://wa.me/393465800126?text="+encodeURIComponent(msg);
-    bookBtn.textContent="Prenota su WhatsApp · "+people+(people===8?"+":"")+" pers. · "+time;
+    var lines=["Ciao Enjoy! "+(nome?"Sono "+nome+". ":"")+
+      (sent?"Ho appena inviato dal sito una richiesta di prenotazione":"Vorrei prenotare un tavolo")+
+      (bk.people?" per "+bk.people+" persone":"")+
+      (bk.date?" "+fmtDay(bk.date):"")+(bk.time?" alle "+bk.time:"")+"."];
+    if(bookPhone.value.trim())lines.push("Telefono: "+bookPhone.value.trim());
+    lines.push(sent?"Resto in attesa di conferma, grazie!":"Grazie!");
+    return "https://wa.me/"+BOOK_WA+"?text="+encodeURIComponent(lines.join("\n"));
   }
-  update();
+  function updateWaFallback(){bookWa.href=waMsg(false);}
 
-  /* Prenota in alto a destra: apre il pannello di prenotazione
+  function loadAvailability(){
+    if(!bk.people)return;
+    var token=++bk.token;
+    bk.loading=true;
+    calStatus.innerHTML="Carico giorni e orari liberi per "+bk.people+" persone…";
+    calStatus.hidden=false;
+    fetch(BOOK_API+"table-availability?people="+encodeURIComponent(bk.people),{headers:{"Accept":"application/json"}})
+      .then(function(r){if(!r.ok)throw new Error("http "+r.status);return r.json();})
+      .then(function(data){
+        if(token!==bk.token)return;
+        bk.loading=false;
+        var days=normDays(data);
+        if(!days)throw new Error("shape");
+        bk.days=days;
+        var keep=days.some(function(x){return x.date===bk.date&&x.anyFree;});
+        if(!keep){bk.date=null;bk.time=null;
+          for(var i=0;i<days.length;i++){if(days[i].anyFree){bk.date=days[i].date;break;}}}
+        else if(bk.time){
+          var day=days.filter(function(x){return x.date===bk.date;})[0];
+          if(!day.slots.some(function(s){return s.time===bk.time&&s.available;}))bk.time=null;
+        }
+        calStatus.hidden=true;
+        renderCalendar();renderSummary();
+      })
+      .catch(function(){
+        if(token!==bk.token)return;
+        bk.loading=false;bk.days=null;bk.date=null;bk.time=null;
+        calGrid.innerHTML="";slotField.hidden=true;renderSummary();
+        calStatus.hidden=false;
+        calStatus.innerHTML="In questo momento non riesco a caricare gli orari liberi. ";
+        var retry=document.createElement("button");
+        retry.type="button";retry.textContent="Riprova";
+        retry.addEventListener("click",loadAvailability);
+        calStatus.appendChild(retry);
+        calStatus.appendChild(document.createTextNode(" oppure scrivici su WhatsApp e te lo diciamo subito."));
+        bookWa.hidden=false;updateWaFallback();
+      });
+  }
+
+  [bookFirst,bookLast,bookPhone].forEach(function(el){
+    el.addEventListener("input",function(){el.removeAttribute("aria-invalid");bkErr("");updateWaFallback();});
+  });
+
+  bookBtn.addEventListener("click",function(){
+    if(bk.sent)return;
+    if(!bk.people){bkErr("Prima scegli quante persone siete.");peopleEl.scrollIntoView({block:"center"});return;}
+    if(bk.loading){bkErr("Un attimo: sto caricando gli orari liberi.");return;}
+    if(!bk.date||!bk.time){bkErr("Scegli un giorno e un orario libero nel calendario.");return;}
+    var first=bookFirst.value.trim(),last=bookLast.value.trim(),phone=bookPhone.value.trim();
+    var digits=phone.replace(/\D/g,"").replace(/^39(?=\d{9,10}$)/,"");
+    if(!first||!last||digits.length<9){
+      bkErr(!first||!last?"Scrivi nome e cognome, così sappiamo a chi tenere il tavolo.":"Scrivi un numero di telefono valido: ti richiamiamo per confermare.");
+      if(!first)bookFirst.setAttribute("aria-invalid","true");
+      if(!last)bookLast.setAttribute("aria-invalid","true");
+      if(digits.length<9)bookPhone.setAttribute("aria-invalid","true");
+      (!first?bookFirst:(!last?bookLast:bookPhone)).focus();
+      return;
+    }
+    bkErr("");
+    bookBtn.disabled=true;
+    bookBtn.innerHTML='<span class="spin"></span>Invio la richiesta…';
+    var payload={
+      people:bk.people, persone:bk.people,
+      date:bk.date, data:bk.date,
+      time:bk.time, ora:bk.time,
+      firstName:first, nome:first,
+      lastName:last, cognome:last,
+      name:first+" "+last,
+      phone:phone, telefono:phone
+    };
+    fetch(BOOK_API+"table-booking",{
+      method:"POST",
+      headers:{"Content-Type":"application/json","Accept":"application/json"},
+      body:JSON.stringify(payload)
+    }).then(function(r){
+      return r.json().catch(function(){return {};}).then(function(data){return {ok:r.ok,status:r.status,data:data};});
+    }).then(function(res){
+      bookBtn.disabled=false;renderSummary();
+      if(res.ok){
+        bk.sent=true;
+        var code=res.data&&(res.data.code||res.data.id||res.data.bookingId||res.data.codice);
+        document.getElementById("bookDoneText").innerHTML=
+          "Tavolo per <b style=\"color:var(--ivory);font-weight:500\">"+bk.people+" persone</b>, "+
+          fmtDay(bk.date)+" alle <b style=\"color:var(--ivory);font-weight:500\">"+bk.time+"</b>, a nome "+
+          first+" "+last+"."+(code?'<br><span class="code">Codice '+String(code)+"</span>":"");
+        document.getElementById("bookDoneWa").href=waMsg(true);
+        bookForm.hidden=true;bookDone.hidden=false;
+        bookDone.scrollIntoView({block:"center"});
+        return;
+      }
+      if(res.status===409){
+        bkErr("Quell’orario si è appena riempito: scegli un altro turno libero qui sopra.");
+        bk.time=null;loadAvailability();
+      }else{
+        bkErr("Non sono riuscito a inviare la richiesta. Riprova, oppure scrivici su WhatsApp: il tavolo non è ancora riservato.");
+        bookWa.hidden=false;updateWaFallback();
+      }
+    }).catch(function(){
+      bookBtn.disabled=false;renderSummary();
+      bkErr("Connessione non riuscita: la richiesta non è partita e il tavolo non è ancora riservato. Riprova, oppure scrivici su WhatsApp.");
+      bookWa.hidden=false;updateWaFallback();
+    });
+  });
+
+  document.getElementById("bookAgain").addEventListener("click",function(e){
+    e.preventDefault();
+    bk.sent=false;bk.time=null;
+    bookDone.hidden=true;bookForm.hidden=false;bkErr("");
+    loadAvailability();renderSummary();
+  });
+
+  renderPeople();renderSummary();
+  /* se si arriva con #prenota e le persone sono già scelte, carica subito */
+  if(window.location.hash==="#prenota"&&bk.people)loadAvailability();
+
+
+  /* Prenota al centro della hero: apre il pannello di prenotazione
      (nascosto finché non lo si chiede) e ci scorre sopra */
   var prenotaLink=document.getElementById("prenotaLink"),
       prenotaPanel=document.getElementById("prenota");
