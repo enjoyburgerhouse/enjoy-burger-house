@@ -556,7 +556,7 @@ input[type="text"],input[type="tel"]{width:100%;min-height:52px;background:#100e
           <div class="field">
             <div class="book-step"><span class="n">01</span><label>Quanti siete?</label></div>
             <div class="chips" id="people" role="group" aria-label="Numero di persone"></div>
-            <p class="book-note">Siete più di 8? Chiamaci al <a href="tel:+393465800126">346 580 0126</a> e troviamo la soluzione.</p>
+            <p class="book-note">Online si prenota fino a 6 persone. Siete più di 6? Chiamaci al <a href="tel:+393465800126">346 580 0126</a> e troviamo la soluzione.</p>
           </div>
           <div class="field">
             <div class="book-step"><span class="n">02</span><label>Che giorno?</label></div>
@@ -715,6 +715,7 @@ input[type="text"],input[type="tel"]{width:100%;min-height:52px;background:#100e
 
   /* ===== prenotazione tavoli: persone → calendario 14 giorni → turni =====
      Sala: 10 tavoli da 2/3, 6 da 3/4, 1 da 7/8; tavolo occupato 1h30.
+     Online si prenota fino a 6 persone; da 7 in su si chiama il locale.
      Turni tavoli SOLO 20:00, 20:30, 21:00, 21:30, 21:45 (mai 19:xx/22:xx:
      eventuali altri orari del backend vengono scartati qui sotto).
      Weekend (sabato/domenica): online solo 2 tavoli da 2; oltre 2 persone
@@ -806,7 +807,7 @@ input[type="text"],input[type="tel"]{width:100%;min-height:52px;background:#100e
 
   function renderPeople(){
     peopleEl.innerHTML="";
-    [2,3,4,5,6,7,8].forEach(function(n){
+    [2,3,4,5,6].forEach(function(n){
       var b=document.createElement("button");
       b.className="chip";b.type="button";b.textContent=String(n);
       b.setAttribute("aria-pressed",bk.people===n?"true":"false");
