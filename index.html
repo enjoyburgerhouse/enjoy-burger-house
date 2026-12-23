@@ -51,13 +51,13 @@ img{display:block;max-width:100%} a{color:inherit}
 /* Prenota al centro della hero, sotto lo slogan: piccola e delicata,
    stesso font Cinzel e stessa sottolineatura sfumata delle altre scritte */
 .hero-prenota{margin-top:26px;text-align:center}
-.prenota-link{position:relative;display:inline-flex;align-items:center;min-height:44px;padding:10px 14px 10px calc(14px + .34em);font-family:var(--serif);font-weight:400;font-size:14px;letter-spacing:.34em;text-transform:uppercase;color:var(--green-pale);text-decoration:none;text-shadow:0 2px 14px rgba(0,0,0,.9);transition:color .2s}
+.prenota-link{position:relative;display:inline-flex;align-items:center;min-height:44px;padding:10px 14px 10px calc(14px + .34em);font-family:var(--serif);font-weight:400;font-size:16px;letter-spacing:.34em;text-transform:uppercase;color:var(--green-pale);text-decoration:none;text-shadow:0 2px 14px rgba(0,0,0,.9);transition:color .2s}
 .prenota-link::after{content:"";position:absolute;left:14%;right:14%;bottom:7px;height:1px;background:linear-gradient(90deg,transparent,currentColor 30%,currentColor 70%,transparent);opacity:.75;transition:opacity .2s}
 .prenota-link:hover{color:#f5f1e8}.prenota-link:hover::after{opacity:1}
 .prenota-link:focus-visible{outline:2px solid #f2b33d;outline-offset:3px}
 @media(max-width:760px){.nav{display:none}}
 @media(max-width:640px){.brand{font-size:12.5px;letter-spacing:.14em}.brand span{letter-spacing:.14em}.hero-prenota{margin-top:22px}}
-@media(max-width:480px){.brand{font-size:13px;letter-spacing:.16em;gap:10px}.brand img{width:38px;height:38px}.brand span{letter-spacing:.16em}.prenota-link{font-size:13px;letter-spacing:.3em;padding-left:calc(14px + .3em)}}
+@media(max-width:480px){.brand{font-size:13px;letter-spacing:.16em;gap:10px}.brand img{width:38px;height:38px}.brand span{letter-spacing:.16em}.prenota-link{font-size:15px;letter-spacing:.3em;padding-left:calc(14px + .3em)}}
 @media(max-width:400px){.brand span{display:none}}
 
 /* hero */
@@ -213,6 +213,13 @@ select,input[type="date"]{width:100%;min-height:52px;background:#100e0b;color:va
 .cal-day[aria-pressed="true"] .st{color:#3d5228}
 .cal-day:disabled{opacity:.38;cursor:not-allowed}
 .cal-day:disabled .st{color:#c08a7d}
+.cal-day.manual{border-color:rgba(185,160,123,.6)}
+.cal-day.manual .st{color:var(--green-pale)}
+.cal-day.manual[aria-pressed="true"] .st{color:#3d5228}
+.book-note a{color:var(--green-pale)}
+.manual-msg{grid-column:1/-1;border:1px solid var(--line);border-radius:6px;background:rgba(185,160,123,.06);padding:16px 18px;color:var(--muted);font-weight:300;font-size:15.5px;line-height:1.7}
+.manual-msg b{color:var(--ivory);font-weight:500}
+.manual-msg a{color:var(--green-pale);font-weight:500;white-space:nowrap}
 .cal-status{color:var(--muted);font-weight:300;font-size:15px;line-height:1.65;margin:0}
 .cal-status button{background:none;border:0;padding:4px 0;color:var(--green-pale);font-family:var(--sans);font-size:15px;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
 .slot-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:8px}
@@ -526,6 +533,7 @@ input[type="text"],input[type="tel"]{width:100%;min-height:52px;background:#100e
             <div class="book-step"><span class="n">02</span><label>Che giorno?</label></div>
             <p class="cal-status" id="calStatus" aria-live="polite">Prima scegli quante persone siete, poi qui compaiono i prossimi 14 giorni con i posti liberi.</p>
             <div class="cal-grid" id="calGrid" role="group" aria-label="Calendario dei prossimi 14 giorni"></div>
+            <p class="book-note" id="weekendNote" aria-live="polite">Sabato e domenica online si prenotano solo <b style="color:var(--ivory);font-weight:500">2 tavoli da 2</b>: siete più di 2 e volete il weekend? Chiamaci al <a href="tel:+393465800126">346 580 0126</a>.</p>
           </div>
           <div class="field" id="slotField" hidden>
             <div class="book-step"><span class="n">03</span><label>A che ora?</label></div>
@@ -669,7 +677,11 @@ input[type="text"],input[type="tel"]{width:100%;min-height:52px;background:#100e
 
   /* ===== prenotazione tavoli: persone → calendario 14 giorni → turni =====
      Sala: 10 tavoli da 2/3, 6 da 3/4, 1 da 7/8; tavolo occupato 1h30.
-     Disponibilità e riserva arrivano dal backend (Netlify Functions):
+     Turni tavoli SOLO 20:00, 20:30, 21:00, 21:30, 21:45 (mai 19:xx/22:xx:
+     eventuali altri orari del backend vengono scartati qui sotto).
+     Weekend (sabato/domenica): online solo 2 tavoli da 2; oltre 2 persone
+     niente prenotazione online, si chiama il locale.
+     Disponibilità e riserva arrivano dal backend live (Netlify Functions):
      GET  table-availability?people=N  → calendario 14 giorni, turni liberi/occupati
      POST table-booking                → riserva il tavolo (da confermare) */
   var BOOK_API="https://enjoy-payments.netlify.app/.netlify/functions/";
@@ -682,7 +694,8 @@ input[type="text"],input[type="tel"]{width:100%;min-height:52px;background:#100e
       bookFirst=document.getElementById("bookFirst"), bookLast=document.getElementById("bookLast"),
       bookPhone=document.getElementById("bookPhone"), bookErr=document.getElementById("bookErr"),
       bookSummary=document.getElementById("bookSummary"), bookWa=document.getElementById("bookWa"),
-      bookForm=document.getElementById("bookForm"), bookDone=document.getElementById("bookDone");
+      bookForm=document.getElementById("bookForm"), bookDone=document.getElementById("bookDone"),
+      weekendNote=document.getElementById("weekendNote");
 
   function bkErr(msg){bookErr.textContent=msg||"";bookErr.classList.toggle("show",!!msg);}
   function pad(n){return (n<10?"0":"")+n;}
@@ -703,18 +716,18 @@ input[type="text"],input[type="tel"]{width:100%;min-height:52px;background:#100e
     if(!raw||typeof raw!=="object")return null;
     var t=String(raw.time||raw.orario||raw.ora||raw.slot||"").slice(0,5);
     if(!/^\d{2}:\d{2}$/.test(t))return null;
-    var rem=(raw.remaining!=null?raw.remaining:(raw.left!=null?raw.left:(raw.tables!=null?raw.tables:(raw.posti!=null?raw.posti:null))));
+    var rem=(raw.remainingTables!=null?raw.remainingTables:(raw.remaining!=null?raw.remaining:(raw.left!=null?raw.left:(raw.tables!=null?raw.tables:(raw.posti!=null?raw.posti:null)))));
     var av;
     if(typeof raw.available==="boolean")av=raw.available;
     else if(typeof raw.libero==="boolean")av=raw.libero;
     else if(typeof raw.free==="boolean")av=raw.free;
-    else if(raw.status||raw.stato)av=/liber|avail|free|open/i.test(String(raw.status||raw.stato));
+    else if(raw.status||raw.stato)av=/liber|disponib|avail|free|open/i.test(String(raw.status||raw.stato));
     else if(rem!=null)av=+rem>0;
     else av=true;
     if(rem!=null&&+rem<=0)av=false;
     return {time:t,available:av,remaining:rem!=null?+rem:null};
   }
-  function normDays(data){
+  function normDays(data,people){
     var list=null;
     if(Array.isArray(data))list=data;
     else if(data&&typeof data==="object")list=data.days||data.calendar||data.calendario||data.availability||data.disponibilita||data.results||null;
@@ -728,14 +741,26 @@ input[type="text"],input[type="tel"]{width:100%;min-height:52px;background:#100e
       var byTime={};
       (Array.isArray(rawSlots)?rawSlots:[]).forEach(function(s){var n=normSlot(s);if(n)byTime[n.time]=n;});
       var closed=raw.closed===true||raw.chiuso===true||knownClosed(d);
+      /* weekend: sabato/domenica online solo 2 tavoli da 2.
+         Oltre 2 persone il giorno resta visibile ma non prenotabile
+         online (manual): si chiama il locale. Vale anche se il backend
+         dicesse altro, la regola è applicata pure qui. */
+      var weekend=raw.weekend===true||d.getDay()===0||d.getDay()===6;
+      var manual=!closed&&weekend&&people>2;
       var todayIso=isoOf(new Date()), now=new Date();
+      /* solo i cinque turni in TURNS: mai 19:xx o 22:xx */
       var slots=TURNS.map(function(t){
         var s=byTime[t]||{time:t,available:false,remaining:null};
-        if(closed)s.available=false;
+        if(closed||manual)s.available=false;
+        if(weekend&&people===2&&s.remaining!=null){
+          s.remaining=Math.min(s.remaining,2);
+          if(s.remaining<=0)s.available=false;
+        }
         if(iso===todayIso){var hp=t.split(":");if(now.getHours()*60+now.getMinutes()>=+hp[0]*60+ +hp[1])s.available=false;}
         return s;
       });
-      out.push({date:iso,closed:closed,slots:slots,anyFree:slots.some(function(s){return s.available;})});
+      out.push({date:iso,closed:closed,weekend:weekend,manual:manual,slots:slots,
+        anyFree:!manual&&slots.some(function(s){return s.available;})});
     });
     out.sort(function(a,b){return a.date<b.date?-1:1;});
     return out.length?out:null;
@@ -751,10 +776,18 @@ input[type="text"],input[type="tel"]{width:100%;min-height:52px;background:#100e
       b.addEventListener("click",function(){
         if(bk.people===n)return;
         bk.people=n;bk.time=null;bkErr("");
-        renderPeople();loadAvailability();
+        renderPeople();updateWeekendNote();loadAvailability();
       });
       peopleEl.appendChild(b);
     });
+  }
+  function updateWeekendNote(){
+    if(!weekendNote)return;
+    if(bk.people>2){
+      weekendNote.innerHTML="Sabato e domenica online si prenotano solo <b style=\"color:var(--ivory);font-weight:500\">2 tavoli da 2</b>: siete in "+bk.people+" e volete il weekend? Chiamaci al <a href=\"tel:+393465800126\">346 580 0126</a> e vediamo insieme. Negli altri giorni prenota pure qui.";
+    }else if(bk.people===2){
+      weekendNote.innerHTML="Sabato e domenica online ci sono solo <b style=\"color:var(--ivory);font-weight:500\">2 tavoli da 2</b> in tutto: se li vedi liberi, riservali subito.";
+    }
   }
   function renderCalendar(){
     calGrid.innerHTML="";
@@ -762,14 +795,15 @@ input[type="text"],input[type="tel"]{width:100%;min-height:52px;background:#100e
     bk.days.forEach(function(day){
       var d=parseDay(day.date);
       var b=document.createElement("button");
-      b.className="cal-day";b.type="button";
-      b.disabled=!day.anyFree;
+      b.className="cal-day"+(day.manual?" manual":"");b.type="button";
+      /* weekend oltre 2 persone: giorno toccabile, spiega di chiamare */
+      b.disabled=!day.anyFree&&!day.manual;
       b.setAttribute("aria-pressed",bk.date===day.date?"true":"false");
-      b.setAttribute("aria-label",fmtDay(day.date)+(day.closed?", chiuso":(day.anyFree?", orari liberi":", tutto pieno")));
+      b.setAttribute("aria-label",fmtDay(day.date)+(day.closed?", chiuso":(day.manual?", sabato e domenica online solo tavoli da 2: per più di 2 persone chiama il locale al 346 580 0126":(day.anyFree?", orari liberi":", tutto pieno"))));
       b.innerHTML='<span class="dow">'+d.toLocaleDateString("it-IT",{weekday:"short"}).replace(".","")+'</span>'+
         '<span class="num">'+d.getDate()+'</span>'+
         '<span class="mon">'+d.toLocaleDateString("it-IT",{month:"short"}).replace(".","")+'</span>'+
-        '<span class="st">'+(day.closed?"Chiuso":(day.anyFree?"Libero":"Pieno"))+'</span>';
+        '<span class="st">'+(day.closed?"Chiuso":(day.manual?"Chiama":(day.anyFree?"Libero":"Pieno")))+'</span>';
       b.addEventListener("click",function(){
         bk.date=day.date;bk.time=null;bkErr("");
         renderCalendar();renderSlots();renderSummary();
@@ -784,6 +818,12 @@ input[type="text"],input[type="tel"]{width:100%;min-height:52px;background:#100e
     slotField.hidden=!day;
     timesEl.innerHTML="";
     if(!day)return;
+    if(day.manual){
+      timesEl.innerHTML='<div class="manual-msg"><b>'+fmtDay(day.date)+'</b> — sabato e domenica online prenotiamo solo <b>2 tavoli da 2</b>. '+
+        'Siete in '+bk.people+': per questo giorno <b>chiamaci al <a href="tel:+393465800126">346 580 0126</a></b> e vediamo insieme. '+
+        'Negli altri giorni puoi prenotare direttamente qui.</div>';
+      return;
+    }
     day.slots.forEach(function(s){
       var b=document.createElement("button");
       b.className="slot";b.type="button";b.disabled=!s.available;
@@ -824,15 +864,15 @@ input[type="text"],input[type="tel"]{width:100%;min-height:52px;background:#100e
     bk.loading=true;
     calStatus.innerHTML="Carico giorni e orari liberi per "+bk.people+" persone…";
     calStatus.hidden=false;
-    fetch(BOOK_API+"table-availability?people="+encodeURIComponent(bk.people),{headers:{"Accept":"application/json"}})
+    fetch(BOOK_API+"table-availability?people="+encodeURIComponent(bk.people),{cache:"no-store",headers:{"Accept":"application/json"}})
       .then(function(r){if(!r.ok)throw new Error("http "+r.status);return r.json();})
       .then(function(data){
         if(token!==bk.token)return;
         bk.loading=false;
-        var days=normDays(data);
+        var days=normDays(data,bk.people);
         if(!days)throw new Error("shape");
         bk.days=days;
-        var keep=days.some(function(x){return x.date===bk.date&&x.anyFree;});
+        var keep=days.some(function(x){return x.date===bk.date&&(x.anyFree||x.manual);});
         if(!keep){bk.date=null;bk.time=null;
           for(var i=0;i<days.length;i++){if(days[i].anyFree){bk.date=days[i].date;break;}}}
         else if(bk.time){
@@ -865,7 +905,12 @@ input[type="text"],input[type="tel"]{width:100%;min-height:52px;background:#100e
     if(bk.sent)return;
     if(!bk.people){bkErr("Prima scegli quante persone siete.");peopleEl.scrollIntoView({block:"center"});return;}
     if(bk.loading){bkErr("Un attimo: sto caricando gli orari liberi.");return;}
-    if(!bk.date||!bk.time){bkErr("Scegli un giorno e un orario libero nel calendario.");return;}
+    var selDay=(bk.days||[]).filter(function(x){return x.date===bk.date;})[0];
+    if(selDay&&selDay.manual){
+      bkErr("Sabato e domenica online prenotiamo solo tavoli da 2 (2 tavoli): siete in "+bk.people+", chiamaci al 346 580 0126 per questo giorno.");
+      return;
+    }
+    if(!bk.date||!bk.time||TURNS.indexOf(bk.time)<0){bkErr("Scegli un giorno e un turno libero nel calendario (20:00, 20:30, 21:00, 21:30 o 21:45).");return;}
     var first=bookFirst.value.trim(),last=bookLast.value.trim(),phone=bookPhone.value.trim();
     var digits=phone.replace(/\D/g,"").replace(/^39(?=\d{9,10}$)/,"");
     if(!first||!last||digits.length<9){
@@ -944,6 +989,8 @@ input[type="text"],input[type="tel"]{width:100%;min-height:52px;background:#100e
     prenotaPanel.removeAttribute("aria-hidden");
     var sec=prenotaPanel.closest(".book-sec");
     if(sec)sec.classList.remove("launch");
+    /* disponibilità live: ricarica dal backend a ogni apertura */
+    if(bk.people&&!bk.sent)loadAvailability();
     if(scroll){
       var reduced=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
       prenotaPanel.scrollIntoView({behavior:reduced?"auto":"smooth",block:"center"});
