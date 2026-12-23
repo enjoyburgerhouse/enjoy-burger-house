@@ -199,6 +199,20 @@ a.btn{text-decoration:none}
 .slot:disabled small{text-decoration:none;color:#e8a58c}
 .slot-note{margin:12px 0 0;color:var(--muted);font-weight:300;font-size:14px;line-height:1.6}
 .slot-note b{color:var(--gold-pale);font-weight:500}
+.days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.day{border:1px solid var(--line);background:var(--coal2);color:var(--ivory);border-radius:12px;
+  padding:9px 1px 8px;min-height:62px;min-width:0;overflow:hidden;text-align:center;transition:border-color .15s,background .15s}
+.day small{display:block;font-size:10.5px;font-weight:500;letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
+.day b{display:block;font-family:var(--serif);font-size:19px;font-weight:500;line-height:1.25;margin:1px 0}
+.day em{display:block;font-style:normal;font-size:9.5px;font-weight:400;letter-spacing:.02em;text-transform:uppercase;color:var(--dim);white-space:nowrap}
+.day[aria-pressed="true"]{background:var(--gold);border-color:var(--gold);color:#171410}
+.day[aria-pressed="true"] small,.day[aria-pressed="true"] em{color:#4a3f2c}
+.day:disabled{opacity:.42;cursor:not-allowed}
+.day:disabled b{text-decoration:line-through}
+.day:disabled em{color:#e8a58c}
+.cal-chosen{margin:14px 0 0;border:1px solid var(--gold-mid);border-radius:12px;padding:13px 16px;
+  color:var(--gold-pale);font-weight:300;font-size:15px;line-height:1.6}
+.cal-chosen b{font-weight:500;color:var(--ivory)}
 .spin{display:inline-block;width:16px;height:16px;border:2px solid rgba(23,20,16,.3);border-top-color:#171410;
   border-radius:50%;animation:sp .7s linear infinite;vertical-align:-3px;margin-right:10px}
 @keyframes sp{to{transform:rotate(360deg)}}
@@ -224,12 +238,12 @@ a.btn{text-decoration:none}
       <button class="choice" type="button" data-mode="asporto">
         <svg class="ic" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1.2 12.2a1.8 1.8 0 0 1-1.8 1.8H8a1.8 1.8 0 0 1-1.8-1.8L5 8Z"/><path d="M8.5 10V6.5a3.5 3.5 0 0 1 7 0V10"/></svg>
         <h2>Asporto</h2>
-        <p>Ritiri tu al locale, pronto <b>entro 30 minuti</b>.<br><b>Gratis, senza minimo.</b></p>
+        <p>Scegli <b>giorno e orario</b> dal calendario.<br><b>Gratis, senza minimo.</b></p>
       </button>
       <button class="choice" type="button" data-mode="consegna">
         <svg class="ic" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5.5" cy="17.5" r="3.2"/><circle cx="18.5" cy="17.5" r="3.2"/><path d="M5.5 17.5 9 10h5l2.2 4.2M9 10 7.6 6.2H5M14 10l1.6-3.4h2.6l1.7 7.7M8.7 17.5h6.6"/></svg>
         <h2>Consegna a domicilio</h2>
-        <p>Solo Gioia Tauro, minimo <b>20</b>, consegna <b>5</b>.<br>Fasce <b>20:00–22:40</b>, ogni 20 minuti.</p>
+        <p>Solo Gioia Tauro, minimo <b>20</b>, consegna <b>5</b>.<br>Fasce <b>20:00–22:40</b>, max 2 ogni 20 minuti.</p>
       </button>
     </div>
     <p class="home-foot">19:00–23:00 · martedì chiuso<br>Via Giuseppe Lomoro 40</p>
@@ -444,17 +458,19 @@ var form={name:"",phone:"",address:""};
 var DELIVERY_FEE=5, DELIVERY_MIN=20;
 var PAY_BASE="https://enjoy-payments.netlify.app/.netlify/functions";
 var WA_NUMBER="393279943829"; /* WhatsApp personale di Davide */
-var selectedSlot="", slotMsg="";
+var calState={
+  consegna:{days:[],loaded:false,error:false,fetchedAt:0,selDate:"",selTime:"",msg:""},
+  asporto:{days:[],loaded:false,error:false,fetchedAt:0,selDate:"",selTime:"",msg:""}
+};
 var payState={orderId:"",data:null,error:""};
-var slotState={date:"",loaded:false,error:false,slots:[]};
 
 /* ===== orari ===== */
 function statusText(){
   var now=new Date(), d=now.getDay(), mins=now.getHours()*60+now.getMinutes();
   var md=(now.getMonth()+1)*100+now.getDate();
   var holiday=(md===1224||md===1225||md===1231||md===101);
-  if(holiday) return "Chiusi per le festività. <b>Ci rivediamo presto.</b>";
-  if(d===2) return "Oggi è martedì: <b>giorno di chiusura</b>.";
+  if(holiday) return "Chiusi per le festività. Puoi ordinare per i <b>prossimi giorni</b> dal calendario.";
+  if(d===2) return "Oggi è martedì: <b>giorno di chiusura</b>. Puoi ordinare per i prossimi giorni.";
   if(mins<19*60) return "Apriamo alle <b>19:00</b>. Consegne in fascia dalle <b>20:00</b>.";
   if(mins>=23*60) return "Per stasera abbiamo chiuso. <b>Domani dalle 19:00.</b>";
   if(mins>22*60+40) return "Siamo aperti fino alle 23:00. <b>Fasce consegna fino alle 22:40.</b>";
@@ -468,11 +484,11 @@ function setMode(m,goMenu){
   Array.prototype.forEach.call(document.querySelectorAll(".mode-switch button"),function(b){
     b.setAttribute("aria-pressed",b.dataset.mode===m?"true":"false");
   });
-  $("topInfo").innerHTML = m==="asporto" ? "Ritiro · Via Giuseppe Lomoro 40 · <b>pronto entro 30 minuti</b>" : "Consegna · Gioia Tauro · <b>fasce 20:00–22:40</b>";
+  $("topInfo").innerHTML = m==="asporto" ? "Ritiro · Via Giuseppe Lomoro 40 · <b>scegli giorno e orario</b>" : "Consegna · Gioia Tauro · <b>fasce 20:00–22:40</b>";
   $("modeNote").innerHTML = m==="asporto"
-    ? "<b>Asporto</b> · ritiro in Via Giuseppe Lomoro 40, gratis e senza minimo, pronto entro 30 minuti dal pagamento."
-    : "<b>Consegna a domicilio</b> · solo Gioia Tauro, minimo "+DELIVERY_MIN+", consegna "+DELIVERY_FEE+" (trasporto 3,50 + packaging 1,50). Fasce dalle 20:00 alle 22:40, massimo 2 consegne ogni 20 minuti: se una fascia è piena risulta occupata.";
-  if(m==="consegna")fetchSlots();
+    ? "<b>Asporto</b> · ritiro in Via Giuseppe Lomoro 40, gratis e senza minimo. Al carrello scegli giorno e orario dal calendario dei prossimi 14 giorni (martedì chiuso)."
+    : "<b>Consegna a domicilio</b> · solo Gioia Tauro, minimo "+DELIVERY_MIN+", consegna "+DELIVERY_FEE+" (trasporto 3,50 + packaging 1,50). Al carrello scegli il giorno dal calendario dei prossimi 14 giorni e la fascia dalle 20:00 alle 22:40: massimo 2 consegne ogni 20 minuti, le fasce piene risultano occupate.";
+  fetchCalendar(m,false);
   if(goMenu){
     $("homeView").hidden=true; $("menuView").hidden=false;
     window.scrollTo(0,0);
@@ -640,92 +656,236 @@ function saveForm(){
   if(a)form.address=a.value.trim();
 }
 
-/* ===== fasce consegna 20:00-22:40, max 2 ogni 20 minuti ===== */
+/* ===== calendario 14 giorni: consegna e ritiro =====
+   Consegna: fasce 20:00-22:40, massimo 2 ogni 20 minuti.
+   Ritiro: orari serali dal calendario.
+   Disponibilità dal backend (delivery-slots / pickup-slots ?calendar=14);
+   se il backend non risponde, calendario locale con giorni chiusi
+   (martedì e festività) e disponibilità verificata al pagamento. */
+function pad2(n){return String(n).padStart(2,"0");}
 function romeNow(){
   try{
     var parts=new Intl.DateTimeFormat("en-CA",{timeZone:"Europe/Rome",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hour12:false}).formatToParts(new Date());
     var o={}; parts.forEach(function(x){o[x.type]=x.value;});
     return {date:o.year+"-"+o.month+"-"+o.day,mins:(+o.hour%24)*60+(+o.minute)};
-  }catch(e){var n=new Date();return {date:n.getFullYear()+"-"+String(n.getMonth()+1).padStart(2,"0")+"-"+String(n.getDate()).padStart(2,"0"),mins:n.getHours()*60+n.getMinutes()};}
+  }catch(e){var n=new Date();return {date:n.getFullYear()+"-"+pad2(n.getMonth()+1)+"-"+pad2(n.getDate()),mins:n.getHours()*60+n.getMinutes()};}
 }
-function slotTimes(){var t=[];for(var m=20*60;m<=22*60+40;m+=20)t.push(String(Math.floor(m/60)).padStart(2,"0")+":"+String(m%60).padStart(2,"0"));return t;}
-function baseSlots(){
+function addDays(iso,n){
+  var d=new Date(iso+"T12:00:00Z"); d.setUTCDate(d.getUTCDate()+n);
+  return d.getUTCFullYear()+"-"+pad2(d.getUTCMonth()+1)+"-"+pad2(d.getUTCDate());
+}
+var WD_FULL=["domenica","lunedì","martedì","mercoledì","giovedì","venerdì","sabato"];
+var WD_SHORT=["dom","lun","mar","mer","gio","ven","sab"];
+var MO_FULL=["gennaio","febbraio","marzo","aprile","maggio","giugno","luglio","agosto","settembre","ottobre","novembre","dicembre"];
+var MO_SHORT=["gen","feb","mar","apr","mag","giu","lug","ago","set","ott","nov","dic"];
+function dateObj(iso){return new Date(iso+"T12:00:00Z");}
+function fmtDate(iso){var d=dateObj(iso);return WD_FULL[d.getUTCDay()]+" "+d.getUTCDate()+" "+MO_FULL[d.getUTCMonth()];}
+function closedReason(iso){
+  var d=dateObj(iso), md=(d.getUTCMonth()+1)*100+d.getUTCDate();
+  if(md===1224||md===1225||md===1231||md===101)return "Festività";
+  if(d.getUTCDay()===2)return "Chiuso";
+  return "";
+}
+function timesFor(kind){
+  var t=[],m;
+  if(kind==="consegna"){for(m=20*60;m<=22*60+40;m+=20)t.push(pad2(Math.floor(m/60))+":"+pad2(m%60));}
+  else{for(m=19*60+20;m<=22*60+40;m+=20)t.push(pad2(Math.floor(m/60))+":"+pad2(m%60));}
+  return t;
+}
+function slotPast(kind,iso,time){
   var now=romeNow();
-  return slotTimes().map(function(time){
-    var mins=(+time.slice(0,2))*60+(+time.slice(3));
-    return {time:time,remaining:null,full:false,past:mins<=now.mins};
-  });
+  if(iso!==now.date)return iso<now.date;
+  var mins=(+time.slice(0,2))*60+(+time.slice(3,5));
+  /* ritiro: almeno 30 minuti di preparazione; consegna: fascia futura */
+  return kind==="asporto" ? mins<now.mins+30 : mins<=now.mins;
 }
-function applySlotData(data){
-  var arr=null;
-  if(Array.isArray(data))arr=data;
-  else if(data)arr=data.slots||data.deliverySlots||data.fasce||(data.data&&(data.data.slots||data.data.deliverySlots))||null;
-  if(!Array.isArray(arr))return false;
-  var byTime={};
-  arr.forEach(function(it){
-    if(!it)return;
-    var time=it.time||it.slot||it.start||it.hour||it.orario||"";
-    time=String(time).slice(0,5);
-    if(slotTimes().indexOf(time)<0)return;
-    var cap=(typeof it.capacity==="number")?it.capacity:((typeof it.max==="number")?it.max:2);
-    var booked=(typeof it.booked==="number")?it.booked:((typeof it.count==="number")?it.count:((typeof it.requests==="number")?it.requests:((typeof it.prenotazioni==="number")?it.prenotazioni:null)));
-    var rem=null;
-    if(typeof it.remaining==="number")rem=it.remaining;
-    else if(typeof it.placesLeft==="number")rem=it.placesLeft;
-    else if(typeof it.spotsLeft==="number")rem=it.spotsLeft;
-    else if(typeof it.available==="number")rem=it.available;
-    else if(typeof it.disponibili==="number")rem=it.disponibili;
-    else if(booked!==null)rem=Math.max(0,cap-booked);
-    var st=String(it.status||it.stato||"").toLowerCase();
-    var full=!!(it.full||it.occupied||it.occupato||st==="full"||st==="occupato"||st==="pieno"||it.available===false||rem===0);
-    byTime[time]={remaining:rem,full:full};
-  });
-  slotState.slots=baseSlots().map(function(sl){
-    var b=byTime[sl.time];
-    if(b){sl.remaining=b.remaining;sl.full=b.full;}
-    return sl;
-  });
-  slotState.loaded=true; slotState.error=false;
-  if(selectedSlot){
-    var sel=slotState.slots.filter(function(x){return x.time===selectedSlot;})[0];
-    if(sel&&(sel.full||sel.past)){slotMsg="La fascia delle "+selectedSlot+" è occupata.";selectedSlot="";}
+function localDays(kind){
+  var today=romeNow().date,days=[];
+  for(var i=0;i<14;i++){
+    var iso=addDays(today,i), reason=closedReason(iso);
+    days.push({date:iso,closed:!!reason,reason:reason,fromBackend:false,
+      slots:timesFor(kind).map(function(time){
+        return {time:time,remaining:null,full:false,past:slotPast(kind,iso,time),unavailable:""};
+      })});
   }
-  return true;
+  return days;
 }
-function fetchSlots(){
-  slotState.date=romeNow().date;
-  if(!slotState.slots.length)slotState.slots=baseSlots();
-  return fetch(PAY_BASE+"/delivery-slots?date="+encodeURIComponent(slotState.date),{headers:{"Accept":"application/json"}})
-    .then(function(r){if(!r.ok)throw new Error("slots "+r.status);return r.json();})
-    .then(function(data){if(!applySlotData(data))throw new Error("slots shape");})
-    .catch(function(){slotState.error=true;slotState.loaded=false;if(!slotState.slots.length)slotState.slots=baseSlots();})
-    .then(function(){
-      if(mode==="consegna"&&view==="cart"&&cartSheet.classList.contains("open")){saveForm();openCart();}
+function curCal(){return calState[mode];}
+function ensureDays(kind){
+  var st=calState[kind];
+  if(!st.days.length||st.days[0].date!==romeNow().date)st.days=localDays(kind);
+  return st;
+}
+function slotFree(sl){return !sl.full&&!sl.past&&!sl.unavailable;}
+function dayFreeCount(day){return day.closed?0:day.slots.filter(slotFree).length;}
+function findDay(st,iso){return st.days.filter(function(d){return d.date===iso;})[0]||null;}
+function ensureSelection(st){
+  var day=findDay(st,st.selDate);
+  if(!day||dayFreeCount(day)===0){
+    var first=st.days.filter(function(d){return dayFreeCount(d)>0;})[0];
+    st.selDate=first?first.date:(st.days[0]?st.days[0].date:"");
+    day=findDay(st,st.selDate);
+  }
+  if(st.selTime&&day){
+    var sl=day.slots.filter(function(x){return x.time===st.selTime;})[0];
+    if(!sl||!slotFree(sl)||day.closed)st.selTime="";
+  }
+}
+/* --- lettura disponibilità dal backend, forme tollerate --- */
+function parseSlot(it,kind,iso){
+  if(!it||typeof it!=="object")return null;
+  var time=String(it.time||it.slot||it.start||it.hour||it.orario||"").slice(0,5);
+  if(!/^\d{2}:\d{2}$/.test(time)&&it.startsAt){
+    try{time=new Intl.DateTimeFormat("en-GB",{timeZone:"Europe/Rome",hour:"2-digit",minute:"2-digit",hour12:false}).format(new Date(it.startsAt));}catch(e){}
+  }
+  if(!/^\d{2}:\d{2}$/.test(time))return null;
+  var cap=(typeof it.capacity==="number")?it.capacity:((typeof it.max==="number")?it.max:(kind==="consegna"?2:null));
+  var occ=null;
+  ["occupied","booked","reserved","count","requests","prenotazioni","paid"].forEach(function(k){
+    if(occ===null&&typeof it[k]==="number")occ=it[k];
+  });
+  var rem=null;
+  ["remaining","placesLeft","spotsLeft","available","disponibili","liberi"].forEach(function(k){
+    if(rem===null&&typeof it[k]==="number")rem=it[k];
+  });
+  if(rem===null&&occ!==null&&cap!==null)rem=Math.max(0,cap-occ);
+  var st=String(it.status||it.stato||"").toLowerCase();
+  var past=slotPast(kind,iso,time)||/passat|past|scadut/.test(st);
+  var full=!!(it.full||it.occupied===true||it.occupato||rem===0||/occupat|pien|full|esaurit/.test(st));
+  var unavailable="";
+  if(!full&&!past&&(it.available===false||/chius|closed|non.?disponib|indisponib|unavailable/.test(st)))
+    unavailable="Non disp.";
+  return {time:time,remaining:rem,full:full,past:past,unavailable:unavailable,
+    confirmed:it.available===true||/disponib/.test(st)};
+}
+function parseDay(it,kind){
+  if(!it||typeof it!=="object")return null;
+  var iso=String(it.date||it.day||it.data||"").slice(0,10);
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(iso))return null;
+  var raw=it.slots||it.times||it.orari||it.deliverySlots||it.pickupSlots||it.fasce||[];
+  var slots=[];
+  if(Array.isArray(raw))raw.forEach(function(x){var sl=parseSlot(x,kind,iso);if(sl)slots.push(sl);});
+  slots.sort(function(a,b){return a.time<b.time?-1:1;});
+  var st=String(it.status||it.stato||"").toLowerCase();
+  var closed=(typeof it.closed==="boolean")?it.closed:
+    ((typeof it.isClosed==="boolean")?it.isClosed:/chius|closed/.test(st));
+  return {date:iso,closed:closed,reason:it.reason||it.message||it.motivo||(closed?"Chiuso":""),
+    slots:slots,fromBackend:true};
+}
+function parseCalendar(data,kind){
+  if(!data||typeof data!=="object")return [];
+  var raw=data.calendar||data.days||data.dates||data.results||
+    (data.data&&(data.data.calendar||data.data.days||data.data.dates))||null;
+  var days=[];
+  if(Array.isArray(raw)){
+    raw.forEach(function(x){var d=parseDay(x,kind);if(d)days.push(d);});
+  }else if(raw&&typeof raw==="object"){
+    Object.keys(raw).forEach(function(k){
+      var v=raw[k]||{}; if(!v.date)v.date=k;
+      var d=parseDay(v,kind); if(d)days.push(d);
     });
+  }
+  if(days.length)return days;
+  var single=parseDay(data,kind);
+  if(single)return [single];
+  var arr=Array.isArray(data)?data:(data.slots||data.deliverySlots||data.pickupSlots||null);
+  if(Array.isArray(arr)){
+    var byDate={};
+    arr.forEach(function(x){
+      var iso=String((x&&(x.date||x.day))||romeNow().date).slice(0,10);
+      var sl=parseSlot(x,kind,iso); if(!sl)return;
+      if(!byDate[iso])byDate[iso]={date:iso,closed:false,reason:"",slots:[],fromBackend:true};
+      byDate[iso].slots.push(sl);
+    });
+    return Object.keys(byDate).map(function(k){return byDate[k];});
+  }
+  return [];
 }
-function freeAlternatives(afterTime){
-  return slotState.slots.filter(function(sl){return !sl.full&&!sl.past&&(!afterTime||sl.time>afterTime);})
-    .map(function(sl){return sl.time;});
+function mergeDays(kind,parsed){
+  var st=ensureDays(kind);
+  var wasTime=st.selTime, wasDate=st.selDate;
+  parsed.forEach(function(pd){
+    var day=findDay(st,pd.date); if(!day)return;
+    day.closed=pd.closed; day.reason=pd.reason; day.fromBackend=true;
+    if(pd.slots.length)day.slots=pd.slots;
+  });
+  ensureSelection(st);
+  if(wasTime&&!st.selTime&&wasDate===st.selDate)
+    st.msg=(kind==="consegna"?"La fascia delle ":"L’orario delle ")+wasTime+" non è più disponibile.";
 }
-function slotsHtml(){
-  if(!slotState.slots.length)slotState.slots=baseSlots();
-  var h='<span class="opt-label">Orario di consegna</span><div class="slots" role="group" aria-label="Fascia oraria di consegna">';
-  slotState.slots.forEach(function(sl){
-    var dis=sl.full||sl.past;
-    var sub=sl.past?"Passato":(sl.full?"Occupato":(sl.remaining===1?"1 posto":(sl.remaining===0?"Occupato":"Da verificare")));
-    if(sl.remaining!==null&&sl.remaining>1)sub=sl.remaining+" posti";
-    h+='<button type="button" class="slot" data-slot="'+sl.time+'" aria-pressed="'+(selectedSlot===sl.time?"true":"false")+'"'+(dis?" disabled":"")+">"+sl.time+"<small>"+sub+"</small></button>";
+function fetchCalendar(kind,force){
+  var st=ensureDays(kind);
+  if(!force&&Date.now()-(st.attemptAt||0)<60000&&(st.loaded||st.error))return Promise.resolve();
+  if(st.fetching&&!force)return st.fetching;
+  st.attemptAt=Date.now();
+  var ep=kind==="consegna"?"delivery-slots":"pickup-slots";
+  st.fetching=fetch(PAY_BASE+"/"+ep+"?calendar=14",{headers:{"Accept":"application/json"}})
+    .then(function(r){if(!r.ok)throw new Error(ep+" "+r.status);return r.json();})
+    .then(function(data){
+      var parsed=parseCalendar(data,kind);
+      if(!parsed.length)throw new Error(ep+" shape");
+      mergeDays(kind,parsed);
+      st.loaded=true; st.error=false; st.fetchedAt=Date.now();
+      /* risposta parziale (solo alcuni giorni): completa giorno per giorno */
+      var missing=st.days.filter(function(d){return !d.closed&&!d.fromBackend;});
+      if(missing.length&&parsed.length<14){
+        return Promise.all(missing.map(function(d){
+          return fetch(PAY_BASE+"/"+ep+"?date="+encodeURIComponent(d.date),{headers:{"Accept":"application/json"}})
+            .then(function(r){if(!r.ok)throw new Error("day");return r.json();})
+            .then(function(dd){mergeDays(kind,parseCalendar(dd,kind));})
+            .catch(function(){});
+        }));
+      }
+    })
+    .catch(function(){st.error=true;st.loaded=false;})
+    .then(function(){
+      st.fetching=null;
+      if(mode===kind&&view==="cart"&&cartSheet.classList.contains("open")){saveForm();openCart(true);}
+    });
+  return st.fetching;
+}
+function calendarHtml(){
+  var st=ensureDays(mode); ensureSelection(st);
+  var today=romeNow().date;
+  var h='<span class="opt-label">'+(mode==="consegna"?"Giorno di consegna":"Giorno di ritiro")+
+    '</span><div class="days" role="group" aria-label="Scegli il giorno, prossimi 14 giorni">';
+  st.days.forEach(function(day){
+    var d=dateObj(day.date), free=dayFreeCount(day);
+    var dis=day.closed||free===0;
+    var allPast=day.slots.length&&day.slots.every(function(x){return x.past;});
+    var sub=day.closed?"Chiuso":(free===0&&!allPast?"Pieno":(day.date===today?"Oggi":MO_SHORT[d.getUTCMonth()]));
+    h+='<button type="button" class="day" data-day="'+day.date+'" aria-pressed="'+
+      (st.selDate===day.date?"true":"false")+'"'+(dis?" disabled":"")+
+      ' aria-label="'+esc(fmtDate(day.date))+(day.closed?", chiuso"+(day.reason&&day.reason!=="Chiuso"?" ("+esc(day.reason.toLowerCase())+")":""):(free===0?", nessuna fascia libera":""))+'">'+
+      "<small>"+WD_SHORT[d.getUTCDay()]+"</small><b>"+d.getUTCDate()+"</b><em>"+esc(sub)+"</em></button>";
   });
   h+="</div>";
-  var free=freeAlternatives("");
-  if(slotMsg){
-    h+='<p class="slot-note"><b>'+esc(slotMsg)+"</b>"+(free.length?" Alternative libere: <b>"+free.slice(0,4).join(", ")+"</b>.":"")+"</p>";
-  }else if(!free.length){
-    h+='<p class="slot-note"><b>Tutte le fasce di stasera sono occupate.</b> Puoi scegliere il ritiro al locale, pronto entro 30 minuti.</p>';
-  }else if(slotState.error){
-    h+='<p class="slot-note">Fasce <b>20:00–22:40</b>, massimo 2 consegne ogni 20 minuti. Disponibilità non verificabile in questo momento: viene controllata al pagamento e, se la fascia scelta è piena, te ne proponiamo un’altra.</p>';
+  var day=findDay(st,st.selDate);
+  h+='<span class="opt-label">'+(mode==="consegna"?"Orario di consegna":"Orario di ritiro")+
+    (day?" · "+esc(fmtDate(day.date)):"")+'</span><div class="slots" role="group" aria-label="Scegli l’orario">';
+  if(day)day.slots.forEach(function(sl){
+    var dis=day.closed||!slotFree(sl);
+    var sub=sl.past?"Passato":(sl.full?"Occupato":(sl.unavailable?sl.unavailable:
+      (sl.remaining===1?"1 posto":(sl.remaining!==null&&sl.remaining>1?sl.remaining+" posti":
+        (sl.confirmed?"Disponibile":"Da verificare")))));
+    h+='<button type="button" class="slot" data-slot="'+sl.time+'" aria-pressed="'+
+      (st.selTime===sl.time?"true":"false")+'"'+(dis?" disabled":"")+">"+sl.time+"<small>"+sub+"</small></button>";
+  });
+  h+="</div>";
+  if(st.msg){
+    var freeTimes=day?day.slots.filter(slotFree).map(function(x){return x.time;}):[];
+    h+='<p class="slot-note"><b>'+esc(st.msg)+"</b>"+
+      (freeTimes.length?" Orari liberi "+(day&&day.date===today?"oggi":"il "+esc(fmtDate(day.date)))+": <b>"+freeTimes.slice(0,4).join(", ")+"</b>.":" Scegli un altro giorno dal calendario.")+"</p>";
+  }else if(st.selTime&&day){
+    h+='<p class="cal-chosen">'+(mode==="consegna"?"Consegna":"Ritiro")+" <b>"+esc(fmtDate(day.date))+
+      "</b> alle <b>"+st.selTime+"</b>.</p>";
+  }
+  if(mode==="consegna"){
+    h+='<p class="slot-note">Massimo <b>2 consegne ogni 20 minuti</b>, dalle 20:00 alle 22:40. Le fasce piene risultano occupate.'+
+      (st.error?" Disponibilità non verificabile in questo momento: viene controllata al pagamento.":"")+"</p>";
   }else{
-    h+='<p class="slot-note">Massimo <b>2 consegne ogni 20 minuti</b>. Le fasce piene risultano occupate.</p>';
+    h+='<p class="slot-note">Ritiro in <b>Via Giuseppe Lomoro 40</b>, pronto per l’orario scelto.'+
+      (st.error?" Disponibilità non verificabile in questo momento: viene controllata al pagamento.":"")+"</p>";
   }
   return h;
 }
@@ -734,11 +894,12 @@ function slotsHtml(){
 function orderText(orderId){
   var lines=["Nuovo ordine pagato · Enjoy Burger House"];
   if(orderId)lines.push("Ordine: "+orderId);
+  var st=curCal();
   if(mode==="consegna"){
-    lines.push("Consegna a domicilio · fascia "+(selectedSlot||"-")+" del "+slotState.date);
+    lines.push("Consegna a domicilio · "+fmtDate(st.selDate)+" · fascia "+(st.selTime||"-"));
     lines.push("Indirizzo: "+form.address+", Gioia Tauro");
   }else{
-    lines.push("Asporto · ritiro in Via Giuseppe Lomoro 40, entro 30 minuti");
+    lines.push("Asporto · ritiro in Via Giuseppe Lomoro 40 · "+fmtDate(st.selDate)+" alle "+(st.selTime||"-"));
   }
   lines.push("Nome: "+form.name);
   lines.push("Telefono: "+form.phone);
@@ -772,8 +933,12 @@ function createCheckout(btn,errEl){
     orderText:orderText(""),
     source:"enjoyburgerhouse.it/ordina"
   };
-  if(mode==="consegna")payload.deliverySlot={date:slotState.date||romeNow().date,time:selectedSlot};
-  else payload.pickup={etaMinutes:30};
+  var st2=curCal();
+  if(mode==="consegna")payload.deliverySlot={date:st2.selDate,time:st2.selTime};
+  else{
+    payload.pickupSlot={date:st2.selDate,time:st2.selTime};
+    payload.pickup={etaMinutes:30,date:st2.selDate,time:st2.selTime};
+  }
   fetch(PAY_BASE+"/create-checkout",{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},body:JSON.stringify(payload)})
     .then(function(r){return r.json().catch(function(){return null;}).then(function(d){return {status:r.status,data:d};});})
     .then(function(res){
@@ -787,12 +952,15 @@ function createCheckout(btn,errEl){
       var e=apiError(d,res.status);
       var hay=(e.code+" "+e.message).toLowerCase();
       btn.disabled=false; btn.textContent="Paga · "+eur(total());
-      if(mode==="consegna"&&(/occupat|fascia|slot|pien|full|409/.test(hay)||res.status===409)){
-        var was=selectedSlot;
-        slotState.slots=slotState.slots.map(function(sl){if(sl.time===was){sl.full=true;sl.remaining=0;}return sl;});
-        selectedSlot="";
-        slotMsg="La fascia delle "+was+" è occupata (già 2 consegne).";
-        fetchSlots().then(function(){saveForm();openCart();});
+      if(/occupat|fascia|slot|pien|full|409|chius|non.?disponib/.test(hay)||res.status===409){
+        var st3=curCal(), was=st3.selTime, wasDate=st3.selDate;
+        var day3=findDay(st3,wasDate);
+        if(day3)day3.slots.forEach(function(sl){if(sl.time===was){sl.full=true;sl.remaining=0;}});
+        st3.selTime="";
+        st3.msg=(mode==="consegna"?"La fascia delle ":"L’orario delle ")+was+" del "+fmtDate(wasDate)+
+          (mode==="consegna"?" è occupata (già 2 consegne).":" non è più disponibile.");
+        fetchCalendar(mode,true).then(function(){saveForm();openCart(true);});
+        saveForm(); openCart(true);
         return;
       }
       var msg=e.message||"Pagamento non disponibile in questo momento. Riprova tra poco.";
@@ -845,12 +1013,14 @@ function paidWhatsAppText(){
   var cust=o.customer||d.customer||{};
   var m=o.mode||d.mode||"";
   var slot=o.deliverySlot||d.deliverySlot||{};
+  var pslot=o.pickupSlot||d.pickupSlot||(o.pickup&&o.pickup.time?o.pickup:{})||{};
   var lines=["Nuovo ordine pagato · Enjoy Burger House","Ordine: "+payState.orderId];
   if(m==="delivery"||slot.time){
-    lines.push("Consegna a domicilio"+(slot.time?" · fascia "+slot.time+(slot.date?" del "+slot.date:""):""));
+    lines.push("Consegna a domicilio"+(slot.time?" · "+(slot.date?fmtDate(slot.date)+" · ":"")+"fascia "+slot.time:""));
     if(cust.address)lines.push("Indirizzo: "+cust.address+", Gioia Tauro");
-  }else if(m==="pickup"){
-    lines.push("Asporto · ritiro in Via Giuseppe Lomoro 40, entro 30 minuti");
+  }else if(m==="pickup"||pslot.time){
+    lines.push("Asporto · ritiro in Via Giuseppe Lomoro 40"+
+      (pslot.time?" · "+(pslot.date?fmtDate(pslot.date)+" ":"")+"alle "+pslot.time:""));
   }
   if(cust.name)lines.push("Nome: "+cust.name);
   if(cust.phone)lines.push("Telefono: "+cust.phone);
@@ -906,8 +1076,9 @@ function verifyCheckout(){
     });
 }
 
-function openCart(){
+function openCart(keepScroll){
   var sc=$("cartScroll"), ft=$("cartFoot");
+  var prevScroll=keepScroll?sc.scrollTop:0;
   if(view==="cart"){
     var h=headHtml("Il tuo ordine");
     if(!cart.length){
@@ -931,10 +1102,8 @@ function openCart(){
       h+='<span class="opt-label">Telefono</span><input type="tel" id="fPhone" autocomplete="tel" placeholder="Es. 333 1234567" value="'+esc(form.phone)+'">';
       if(mode==="consegna"){
         h+='<span class="opt-label">Indirizzo a Gioia Tauro</span><input type="text" id="fAddress" autocomplete="street-address" placeholder="Via e numero civico" value="'+esc(form.address)+'">';
-        h+=slotsHtml();
-      }else{
-        h+='<p class="slot-note" style="margin-top:22px">Ritiro in <b>Via Giuseppe Lomoro 40</b>, pronto <b>entro 30 minuti</b> dal pagamento.</p>';
       }
+      h+=calendarHtml();
       h+=totalsHtml();
       h+='<p class="form-err" id="formErr"></p><div style="height:16px"></div>';
       sc.innerHTML=h;
@@ -948,9 +1117,18 @@ function openCart(){
       Array.prototype.forEach.call(sc.querySelectorAll("[data-del]"),function(b){
         b.addEventListener("click",function(){saveForm();cart.splice(+b.dataset.del,1);updateCartBar();openCart();});
       });
-      Array.prototype.forEach.call(sc.querySelectorAll("[data-slot]"),function(b){
-        b.addEventListener("click",function(){saveForm();selectedSlot=b.dataset.slot;slotMsg="";openCart();});
+      Array.prototype.forEach.call(sc.querySelectorAll("[data-day]"),function(b){
+        b.addEventListener("click",function(){
+          saveForm();var st4=curCal();
+          st4.selDate=b.dataset.day;st4.selTime="";st4.msg="";openCart(true);
+        });
       });
+      Array.prototype.forEach.call(sc.querySelectorAll("[data-slot]"),function(b){
+        b.addEventListener("click",function(){
+          saveForm();var st5=curCal();st5.selTime=b.dataset.slot;st5.msg="";openCart(true);
+        });
+      });
+      fetchCalendar(mode,false);
       ft.innerHTML='<button class="btn btn-gold" type="button" id="payBtn">Paga · '+eur(total())+"</button>"+
         '<p class="pay-note">Dopo il pagamento, conferma l’ordine su WhatsApp.</p>';
       $("payBtn").addEventListener("click",function(){
@@ -961,7 +1139,9 @@ function openCart(){
         else if(!form.name)msg="Scrivi il tuo nome.";
         else if(form.phone.replace(/\D/g,"").length<9)msg="Controlla il numero di telefono.";
         else if(mode==="consegna"&&!form.address)msg="Scrivi l’indirizzo di consegna a Gioia Tauro.";
-        else if(mode==="consegna"&&!selectedSlot)msg="Scegli una fascia di consegna libera tra le 20:00 e le 22:40.";
+        else if(!curCal().selDate||!curCal().selTime)
+          msg=mode==="consegna"?"Scegli giorno e fascia di consegna libera (20:00–22:40) dal calendario."
+                               :"Scegli giorno e orario di ritiro dal calendario.";
         if(msg){err.textContent=msg;err.classList.add("show");
           err.scrollIntoView({behavior:"smooth",block:"center"});return;}
         var b=$("payBtn"); b.disabled=true;
@@ -977,18 +1157,22 @@ function openCart(){
     var wa="https://wa.me/"+WA_NUMBER+"?text="+encodeURIComponent(paidWhatsAppText());
     var o2=deepOrder(payState.data||{});
     var slot2=o2.deliverySlot||(payState.data&&payState.data.deliverySlot)||{};
+    var pslot2=o2.pickupSlot||(payState.data&&payState.data.pickupSlot)||{};
     var h2='<div class="success"><div class="tick" aria-hidden="true">✓</div>'+
       "<h3>Ordine pagato</h3>"+
       "<p>Pagamento confermato"+(payState.orderId?" · ordine <b>"+esc(payState.orderId)+"</b>":"")+".<br>"+
-      (slot2.time?"Consegna in fascia <b>"+esc(slot2.time)+"</b> a Gioia Tauro."
-        :(mode==="consegna"?"Consegna a domicilio a Gioia Tauro."
-          :"Ritiro in <b>Via Giuseppe Lomoro 40</b>, entro 30 minuti."))+
+      (slot2.time?"Consegna <b>"+(slot2.date?esc(fmtDate(slot2.date))+" ":"")+"in fascia "+esc(slot2.time)+"</b> a Gioia Tauro."
+        :(pslot2.time?"Ritiro in <b>Via Giuseppe Lomoro 40</b>, <b>"+(pslot2.date?esc(fmtDate(pslot2.date))+" ":"")+"alle "+esc(pslot2.time)+"</b>."
+          :(mode==="consegna"?"Consegna a domicilio a Gioia Tauro."
+            :"Ritiro in <b>Via Giuseppe Lomoro 40</b>.")))+
       "<br>Ultimo passo: invia l’ordine su WhatsApp, così lo prepariamo subito.</p></div><div style='height:16px'></div>";
     sc.innerHTML=h2;
     ft.innerHTML='<a class="btn btn-gold" href="'+wa+'" target="_blank" rel="noopener">Invia ordine su WhatsApp</a>'+
       '<button class="back-link" type="button" id="againBtn">Torna al menù</button>';
     $("againBtn").addEventListener("click",function(){
-      cart=[];selectedSlot="";view="cart";setMode(mode,true);updateCartBar();closeSheets();
+      cart=[];calState.consegna.selTime="";calState.asporto.selTime="";
+      calState.consegna.msg="";calState.asporto.msg="";
+      view="cart";setMode(mode,true);updateCartBar();closeSheets();
     });
   }else{ /* payerror */
     sc.innerHTML='<div class="success"><div class="tick" aria-hidden="true">!</div>'+
@@ -1002,7 +1186,7 @@ function openCart(){
     });
   }
   var c=$("cartClose"); if(c)c.addEventListener("click",closeSheets);
-  sc.scrollTop=0;
+  sc.scrollTop=prevScroll;
   openSheet(cartSheet);
 }
 setMode("asporto",false);
