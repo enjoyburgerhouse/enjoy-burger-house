@@ -1,0 +1,22 @@
+name: Pubblica index
+on:
+  push:
+    branches: [main]
+permissions:
+  contents: write
+jobs:
+  pubblica:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Copia in index.html
+        run: |
+          test -f enjoy-burger-house.html
+          cp enjoy-burger-house.html index.html
+          rm enjoy-burger-house.html
+          rm .github/workflows/pubblica-index.yml
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Pubblica index.html calendario tavoli [skip ci]"
+          git push
