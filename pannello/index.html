@@ -59,6 +59,15 @@ dialog input,dialog select{width:100%}dialog .actions{display:flex;gap:10px;marg
 .tab.new-order{animation:orderFlash .7s steps(2,start) infinite;border-color:#fff}
 .tab.new-order .count{background:#fff;color:#8a430d}
 #soundBtn.on{background:var(--orange);border-color:var(--orange);color:#fff}
+.groupbtn{width:100%;margin-top:12px;padding:15px;font-size:18px;font-weight:900;background:transparent;border:2px solid var(--orange);color:#ffb877;border-radius:14px}
+.badge.group{background:#fff;color:#8a430d;border:2px solid var(--orange)}
+#groupTables{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px;max-height:46vh;overflow:auto}
+@media(max-width:620px){#groupTables{grid-template-columns:1fr}}
+.grouptable{display:flex;align-items:center;gap:10px;padding:12px;border:2px solid var(--line);border-radius:12px;background:#0d0c0a;font-weight:800;cursor:pointer}
+.grouptable input{width:26px;height:26px;accent-color:var(--orange);margin:0;flex:none}
+.grouptable.on{border-color:var(--orange);background:rgba(224,122,47,.42)}
+.grouptable .cap{margin-left:auto;color:var(--mut);font-size:13px;font-weight:600;white-space:nowrap}
+#groupSummary{font-size:16px;font-weight:800;margin:12px 0 0}
 .tbl .arrived{padding:7px 10px;font-size:15px}
 </style>
 </head>
@@ -94,6 +103,7 @@ dialog input,dialog select{width:100%}dialog .actions{display:flex;gap:10px;marg
   <section id="view-tavoli">
     <h2 style="margin-top:4px">Turno</h2>
     <div class="row" id="shifts"></div>
+    <button type="button" class="groupbtn" id="groupOpen">+ Tavolata (più tavoli uniti)</button>
     <p class="mut" id="summary"></p>
     <div id="bookings"></div>
     <h2>Tavoli</h2>
@@ -128,11 +138,33 @@ dialog input,dialog select{width:100%}dialog .actions{display:flex;gap:10px;marg
   </div>
 </dialog>
 
+<dialog id="groupDialog">
+  <h2 style="margin-top:0">Tavolata</h2>
+  <p class="mut" id="groupWhere"></p>
+  <label for="groupName">Nome cliente</label>
+  <input id="groupName" autocomplete="name" placeholder="Nome">
+  <label for="groupPhone">Telefono (facoltativo)</label>
+  <input id="groupPhone" type="tel" autocomplete="tel" placeholder="Telefono">
+  <label for="groupPeople">Persone in totale</label>
+  <input id="groupPeople" type="number" min="2" step="1" inputmode="numeric" value="18">
+  <label for="groupShift">Turno</label>
+  <select id="groupShift"></select>
+  <label>Tavoli liberi da unire</label>
+  <div id="groupTables"></div>
+  <p id="groupSummary"></p>
+  <p class="err" id="groupErr"></p>
+  <div class="actions">
+    <button type="button" id="groupCancel">Annulla</button>
+    <button type="button" class="primary" id="groupSave">Blocca tavoli</button>
+  </div>
+</dialog>
+
 <script>
 const API="https://enjoy-payments.netlify.app/.netlify/functions/";
 let token=sessionStorage.getItem("enjoyPanelToken")||"";
 let shift="all", tablesData=null, manualTable=null, tab=sessionStorage.getItem("enjoyPanelTab")==="asporto"?"asporto":"tavoli";
 let knownPaidRefs=null, audioCtx=null, alertTimer=null, soundReady=false;
+let groupSelected=new Set();
 function unlockSound(){
   try{
     audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();
@@ -282,6 +314,60 @@ async function saveManual(){
   }catch(e){$("manualErr").textContent=e.message}
   finally{$("manualSave").disabled=false}
 }
+function groupFreeTables(time){
+  return (tablesData?.tables||[]).filter(t=>tableFreeAt(t,tablesData.date,time));
+}
+function renderGroupTables(){
+  const time=$("groupShift").value;
+  const free=groupFreeTables(time);
+  const freeIds=new Set(free.map(t=>t.id));
+  groupSelected=new Set([...groupSelected].filter(id=>freeIds.has(id)));
+  $("groupTables").innerHTML=free.length?free.map(t=>`<label class="grouptable ${groupSelected.has(t.id)?"on":""}">
+    <input type="checkbox" value="${t.id}" ${groupSelected.has(t.id)?"checked":""} onchange="toggleGroupTable('${t.id}',this.checked)">
+    ${esc(tableLabel(t))}<span class="cap">max ${t.capacity}</span></label>`).join("")
+    :'<p class="mut">Nessun tavolo libero in questo turno.</p>';
+  const chosen=free.filter(t=>groupSelected.has(t.id));
+  const capacity=chosen.reduce((sum,t)=>sum+t.capacity,0);
+  const people=Number($("groupPeople").value)||0;
+  $("groupSummary").textContent=chosen.length
+    ?`${chosen.length} tavoli scelti · tengono ${capacity} persone${people>capacity?" — NON bastano per "+people+", aggiungi un tavolo":""}`
+    :"Tocca i tavoli da unire (almeno 2).";
+  $("groupSummary").style.color=people>capacity&&chosen.length?"#ff9c9c":"";
+}
+function toggleGroupTable(id,on){
+  if(on)groupSelected.add(id);else groupSelected.delete(id);
+  renderGroupTables();
+}
+function openGroup(){
+  if(!tablesData)return;
+  groupSelected=new Set();
+  $("groupWhere").textContent=`${tablesData.date} · i tavoli scelti risultano occupati anche online`;
+  $("groupName").value="";$("groupPhone").value="";$("groupPeople").value=18;
+  $("groupShift").innerHTML=(tablesData.shiftTimes||[]).map(time=>`<option value="${time}">${time}</option>`).join("");
+  if((tablesData.shiftTimes||[]).includes(shift))$("groupShift").value=shift;
+  $("groupErr").textContent="";
+  renderGroupTables();
+  $("groupDialog").showModal();setTimeout(()=>$("groupName").focus(),50);
+}
+async function saveGroup(){
+  const name=$("groupName").value.trim(), people=Number($("groupPeople").value);
+  const tableIds=[...groupSelected];
+  if(name.length<2){$("groupErr").textContent="Scrivi il nome del cliente.";$("groupName").focus();return}
+  if(!Number.isInteger(people)||people<2){$("groupErr").textContent="Indica le persone in totale.";return}
+  if(tableIds.length<2){$("groupErr").textContent="Scegli almeno 2 tavoli liberi.";return}
+  const capacity=(tablesData.tables||[]).filter(t=>groupSelected.has(t.id)).reduce((sum,t)=>sum+t.capacity,0);
+  if(people>capacity){$("groupErr").textContent=`I tavoli scelti tengono ${capacity} persone: aggiungi un tavolo.`;return}
+  $("groupSave").disabled=true;
+  try{
+    await api("admin-table-group-create",{method:"POST",body:JSON.stringify({
+      tableIds,date:tablesData.date,time:$("groupShift").value,people,
+      customer:{name,phone:$("groupPhone").value.trim()||null},
+      idempotencyKey:"tavolata-"+Date.now()+"-"+Math.random().toString(36).slice(2,10)
+    })});
+    $("groupDialog").close();await load();
+  }catch(e){$("groupErr").textContent=e.message}
+  finally{$("groupSave").disabled=false}
+}
 function renderTables(data){
   tablesData=data;
   const activeBookings=(data.bookings||[]).filter(b=>["REQUESTED","CONFIRMED"].includes(b.effectiveStatus));
@@ -295,7 +381,24 @@ function renderTables(data){
   $("count-tavoli").textContent=(s.requested||0)+(s.confirmed||0);
   let bookings=(data.bookings||[]).filter(b=>["REQUESTED","CONFIRMED"].includes(b.effectiveStatus));
   if(shift!=="all") bookings=bookings.filter(b=>b.time===shift);
+  const seenGroups=new Set();
+  bookings=bookings.filter(b=>{
+    if(!b.groupId)return true;
+    if(seenGroups.has(b.groupId))return false;
+    seenGroups.add(b.groupId);return true;
+  });
   $("bookings").innerHTML=bookings.length?bookings.map(b=>{
+    if(b.groupId){
+      const labels=(b.groupTableLabels&&b.groupTableLabels.length?b.groupTableLabels:[tableLabel(b)]).join(" + ");
+      return `<div class="card booking ${b.arrived?"seated":"conf"}">
+        <span class="badge group">TAVOLATA</span>
+        <b class="table-name">${esc(labels)}</b> · ${esc(b.time)} · ${b.groupPeople||b.people} persone in totale<br>
+        ${customerName(b.customer)}${phoneLinks(b.customer)}${b.notes?"<br>"+esc(b.notes):""}
+        <div class="row" style="margin-top:10px">
+          ${arrivedCheck(b)}
+          <button class="small" onclick="if(confirm('Annullare tutta la tavolata? Si liberano tutti i tavoli.'))act('cancel','${esc(b.reference)}')">Annulla tavolata</button>
+        </div></div>`;
+    }
     const free=freeCompatible(b);
     return `<div class="card booking ${b.arrived?"seated":b.effectiveStatus==="CONFIRMED"?"conf":"req"}">
       <span class="badge ${b.arrived?"seated":b.effectiveStatus==="CONFIRMED"?"conf":"req"}">${b.arrived?"✓ SEDUTO":esc(b.statusLabel||b.effectiveStatus)}</span>
@@ -322,7 +425,7 @@ function renderTables(data){
     const hasSeated=res.some(b=>b.arrived);
     const state=!res.length?"free":hasSeated?"seated":hasConf?"conf":"req";
     const stateLabel=!res.length?"LIBERO":hasSeated?"✓ SEDUTO":hasReq&&hasConf?"PRENOTATO":hasConf?"CONFERMATO":"DA CONFERMARE";
-    const rows=res.length?res.map(b=>`<div class="who"><span class="badge ${b.arrived?"seated":b.effectiveStatus==="CONFIRMED"?"conf":"req"}">${b.arrived?"✓ ":""}${esc(b.time)}</span><span class="name">${customerName(b.customer)}</span><span>${b.people} pers.</span>${b.outsideCurrentShifts||extraTimes.includes(b.time)?'<span class="mut">già prenotato</span>':""}${arrivedCheck(b)}</div>`).join(""):'<div class="empty">Libero</div>';
+    const rows=res.length?res.map(b=>`<div class="who"><span class="badge ${b.arrived?"seated":b.effectiveStatus==="CONFIRMED"?"conf":"req"}">${b.arrived?"✓ ":""}${esc(b.time)}</span><span class="name">${customerName(b.customer)}</span><span>${b.groupId?"Tavolata · "+(b.groupPeople||b.people)+" pers. totali":b.people+" pers."}</span>${b.outsideCurrentShifts||extraTimes.includes(b.time)?'<span class="mut">già prenotato</span>':""}${arrivedCheck(b)}</div>`).join(""):'<div class="empty">Libero</div>';
     return `<div class="tbl ${state}"><div class="top"><b>${esc(tableLabel(t))}</b><span class="state">${stateLabel}</span></div>
       <span class="cap">max ${t.capacity} persone${t.manualOnly?" · solo manuale":""}${shift!=="all"?" · turno "+esc(shift):""}</span>
       ${rows}
@@ -389,6 +492,11 @@ $("tab-asporto").onclick=()=>showTab("asporto");
 showTab(tab);
 $("manualCancel").onclick=()=>$("manualDialog").close();
 $("manualSave").onclick=saveManual;
+$("groupOpen").onclick=openGroup;
+$("groupCancel").onclick=()=>$("groupDialog").close();
+$("groupSave").onclick=saveGroup;
+$("groupShift").onchange=renderGroupTables;
+$("groupPeople").oninput=renderGroupTables;
 $("refresh").onclick=load;
 $("soundBtn").onclick=()=>{unlockSound();playOrderSound()};
 $("orderAlert").onclick=()=>showTab("asporto");
