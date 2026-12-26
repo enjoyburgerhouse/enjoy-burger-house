@@ -9,9 +9,9 @@
 <style>
 :root{--bg:#111;--card:#1c1a17;--line:#3a352c;--txt:#f5efe4;--mut:#b8ad99;--gold:#d8b978;--orange:#e07a2f;--orange-soft:rgba(224,122,47,.28);--orange-mid:rgba(224,122,47,.55)}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--txt);font-family:-apple-system,system-ui,Segoe UI,Roboto,sans-serif}
-header{position:sticky;top:0;background:#111ee;padding:14px 16px;border-bottom:1px solid var(--line);z-index:5}
-h1{font-size:20px;margin:0;letter-spacing:.04em}h2{font-size:17px;margin:22px 0 10px;color:var(--gold)}
-main{max-width:1100px;margin:0 auto;padding:16px}
+header{position:sticky;top:0;background:#111f2;padding:10px 12px;border-bottom:1px solid var(--line);z-index:5;backdrop-filter:blur(8px)}
+h1{font-size:19px;margin:0;letter-spacing:.03em}h2{font-size:18px;margin:20px 0 10px;color:var(--txt)}h2.zone{font-size:20px;margin:24px 0 10px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+main{max-width:1100px;margin:0 auto;padding:12px 12px 28px}
 .mut{color:var(--mut);font-size:13px}.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 input,select,button{font-size:17px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--txt);padding:11px 12px}
 button{cursor:pointer}button.primary{background:var(--orange);border-color:var(--orange);color:#fff;font-weight:600}
@@ -19,28 +19,19 @@ button.small{padding:7px 10px;font-size:14px}button:disabled{opacity:.5}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin:10px 0}
 .badge{display:inline-block;padding:2px 9px;border-radius:99px;font-size:12px;font-weight:700}
 .req{background:rgba(224,122,47,.25);color:#ffd9b8}.conf{background:var(--orange);color:#fff}.paid{background:var(--orange);color:#fff}.canc{background:#2a2a2a;color:#b8ad99}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}
-@media(max-width:620px){.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}main{padding:12px}}
-.tbl{border:2px solid var(--line);border-radius:16px;padding:16px;min-height:158px;background:#0d0c0a}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
+@media(max-width:620px){.grid{grid-template-columns:1fr;gap:10px}main{padding:10px 10px 28px}.tbl{min-height:0}.shiftbtn{flex:1;padding:12px 6px}.tabs{margin-top:8px}input[type=date]{flex:1;min-width:0}}
+.tbl{border:2px solid var(--line);border-radius:16px;padding:14px 16px;min-height:132px;background:#0d0c0a;display:flex;flex-direction:column;gap:7px}
 .tbl.free{background:#0d0c0a;border-color:var(--line)}
 .tbl.req{background:rgba(224,122,47,.18);border-color:rgba(224,122,47,.75)}
 .tbl.conf{background:rgba(224,122,47,.42);border-color:var(--orange)}
 .tbl.mixed{background:linear-gradient(90deg,rgba(224,122,47,.18) 0 50%,rgba(224,122,47,.42) 50% 100%);border-color:var(--orange)}
-.tbl b{font-size:25px;line-height:1.1}.tbl .state{display:inline-block;margin:8px 0;padding:4px 10px;border-radius:99px;font-size:13px;font-weight:900;letter-spacing:.05em}
+.tbl .top{display:flex;justify-content:space-between;align-items:center;gap:10px}.tbl b{font-size:24px;line-height:1.1}.tbl .state{display:inline-block;margin:0;padding:5px 10px;border-radius:99px;font-size:12px;font-weight:900;letter-spacing:.04em;white-space:nowrap}
 .tbl.free .state{background:#26231f;color:var(--mut);border:1px solid var(--line)}
 .tbl.req .state{background:rgba(224,122,47,.30);color:#ffd9b8}
 .tbl.conf .state{background:var(--orange);color:#fff}.tbl.mixed .state{background:rgba(224,122,47,.55);color:#fff}
-.tbl .who{font-size:16px;line-height:1.45}.tbl .cap{color:#e8dfcf;font-size:14px}
-.halves{display:grid;grid-template-columns:1fr 1fr;gap:0;margin-top:12px;border:1px solid var(--line);border-radius:12px;overflow:hidden}
-.half{padding:12px 10px;min-height:96px;background:#0d0c0a}
-.half+.half{border-left:2px solid var(--line)}
-.half.req{background:rgba(224,122,47,.20)}
-.half.conf{background:rgba(224,122,47,.45)}
-.half .turn{font-size:19px;font-weight:900}
-.half .half-state{font-size:12px;font-weight:900;letter-spacing:.05em;margin:4px 0;color:var(--mut)}
-.half.req .half-state{color:#ffd9b8}.half.conf .half-state{color:#fff}
-.half .half-who{font-size:14px;line-height:1.4}
-.legend{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 14px}.legend span{padding:7px 11px;border-radius:99px;font-weight:800;font-size:14px;border:2px solid}
+.tbl .who{font-size:16px;line-height:1.35;display:flex;align-items:center;gap:8px;flex-wrap:wrap}.tbl .who .name{font-weight:700}.tbl .cap{color:var(--mut);font-size:13px}.tbl .empty{color:var(--mut);font-size:15px}
+.legend{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 4px}.legend span{padding:6px 10px;border-radius:99px;font-weight:800;font-size:13px;border:2px solid}
 .legend .free{background:#0d0c0a;border-color:var(--line);color:var(--mut)}
 .legend .req{background:rgba(224,122,47,.18);border-color:rgba(224,122,47,.75)}
 .legend .conf{background:rgba(224,122,47,.42);border-color:var(--orange)}
@@ -50,14 +41,13 @@ button.small{padding:7px 10px;font-size:14px}button:disabled{opacity:.5}
 .booking .table-name{font-size:21px}.err{color:#ff9c9c;min-height:20px}
 a{color:var(--gold)}#login{max-width:380px;margin:12vh auto;padding:20px}
 #login input{width:100%;margin:12px 0}#login button{width:100%}
-.shiftbtn{padding:12px 16px;font-size:17px;font-weight:700}.shiftbtn.on{background:var(--gold);color:#111}
+#shifts{display:flex;gap:8px;flex-wrap:wrap}.shiftbtn{padding:12px 16px;font-size:17px;font-weight:800;background:#0d0c0a}.shiftbtn.on{background:var(--orange);border-color:var(--orange);color:#fff}
 .tabs{display:flex;gap:8px;margin-top:12px}
 .tab{flex:1;padding:13px 10px;font-size:17px;font-weight:700;border-radius:12px}
 .tab.on{background:var(--orange);border-color:var(--orange);color:#fff}
 .tab .count{display:inline-block;min-width:24px;padding:1px 7px;margin-left:6px;border-radius:99px;background:#0006;color:#fff;font-size:13px;vertical-align:2px}
 .tab:not(.on) .count{background:var(--line);color:var(--txt)}
-.bookbtn{width:100%;margin-top:12px;background:rgba(224,122,47,.16);border:2px solid var(--orange);color:#ffd9b8;font-weight:900;padding:12px}
-.half .bookbtn{padding:10px 6px;font-size:15px}
+.bookbtn{width:100%;margin-top:auto;background:transparent;border:2px solid var(--orange);color:#ffb877;font-weight:900;padding:11px;font-size:16px}
 dialog{border:2px solid var(--orange);border-radius:18px;background:#171410;color:var(--txt);width:min(94vw,460px);padding:20px}
 dialog::backdrop{background:#000c}dialog label{display:block;margin:13px 0 5px;font-weight:700}
 dialog input,dialog select{width:100%}dialog .actions{display:flex;gap:10px;margin-top:18px}dialog .actions button{flex:1}
@@ -91,14 +81,14 @@ dialog input,dialog select{width:100%}dialog .actions{display:flex;gap:10px;marg
 </header>
 <main>
   <section id="view-tavoli">
-    <h2>Tavoli prenotati</h2>
+    <h2 style="margin-top:4px">Turno</h2>
     <div class="row" id="shifts"></div>
     <p class="mut" id="summary"></p>
     <div id="bookings"></div>
-    <h2>Tutti i tavoli</h2>
+    <h2>Tavoli</h2>
     <div class="legend" aria-label="Legenda colori tavoli">
       <span class="free">● LIBERO</span><span class="req">● DA CONFERMARE</span>
-      <span class="conf">● CONFERMATO</span><span class="mixed">◐ WEEKEND: 20:00 | 21:45</span>
+      <span class="conf">● CONFERMATO</span>
     </div>
     <div id="tables"></div>
   </section>
@@ -228,12 +218,14 @@ async function saveManual(){
 }
 function renderTables(data){
   tablesData=data;
-  if(shift!=="all"&&!(data.shiftTimes||[]).includes(shift))shift="all";
-  const times=["all",...(data.shiftTimes||[])];
-  $("shifts").innerHTML=times.map(t=>`<button class="small shiftbtn ${shift===t?"on":""}" data-shift="${t}">${t==="all"?"Tutta la sera":t}</button>`).join("");
+  const activeBookings=(data.bookings||[]).filter(b=>["REQUESTED","CONFIRMED"].includes(b.effectiveStatus));
+  const extraTimes=[...new Set(activeBookings.map(b=>b.time).filter(t=>t&&!(data.shiftTimes||[]).includes(t)))].sort();
+  if(shift!=="all"&&!(data.shiftTimes||[]).includes(shift)&&!extraTimes.includes(shift))shift="all";
+  const times=["all",...(data.shiftTimes||[]),...extraTimes];
+  $("shifts").innerHTML=times.map(t=>`<button class="small shiftbtn ${shift===t?"on":""}" data-shift="${t}">${t==="all"?"Tutta la sera":extraTimes.includes(t)?t+" già prenotato":t}</button>`).join("");
   document.querySelectorAll("[data-shift]").forEach(b=>b.onclick=()=>{shift=b.dataset.shift;renderTables(tablesData)});
   const s=data.summary||{};
-  $("summary").textContent=`${data.weekend?"Sabato/domenica: turni 20:00 e 21:45 · ":""}${s.totalTables||21} tavoli · richieste da confermare ${s.requested||0} · confermate ${s.confirmed||0}`;
+  $("summary").textContent=`${data.weekend?"Sabato/domenica: turni 20:00 e 21:45 · ":""}${s.totalTables||21} tavoli · richieste da confermare ${s.requested||0} · confermate ${s.confirmed||0}${extraTimes.length?" · incluse prenotazioni già prese fuori dai nuovi turni":""}`;
   $("count-tavoli").textContent=(s.requested||0)+(s.confirmed||0);
   let bookings=(data.bookings||[]).filter(b=>["REQUESTED","CONFIRMED"].includes(b.effectiveStatus));
   if(shift!=="all") bookings=bookings.filter(b=>b.time===shift);
@@ -241,7 +233,7 @@ function renderTables(data){
     const free=freeCompatible(b);
     return `<div class="card booking ${b.effectiveStatus==="CONFIRMED"?"conf":"req"}">
       <span class="badge ${b.effectiveStatus==="CONFIRMED"?"conf":"req"}">${esc(b.statusLabel||b.effectiveStatus)}</span>
-      <b class="table-name">${esc(b.tableLabel||"Senza numero di tavolo")}</b> · ${esc(b.time)} · ${b.people} persone<br>
+      <b class="table-name">${esc(b.tableLabel||"Senza numero di tavolo")}</b> · ${esc(b.time)} · ${b.people} persone${b.outsideCurrentShifts||extraTimes.includes(b.time)?' · <b>già prenotato fuori dai nuovi turni</b>':""}<br>
       ${customerName(b.customer)}${phoneLinks(b.customer)}${b.notes?"<br>"+esc(b.notes):""}
       <div class="row" style="margin-top:10px">
         ${b.effectiveStatus==="REQUESTED"?`<button class="small primary" onclick="act('confirm','${esc(b.reference)}')">Conferma</button>`:""}
@@ -252,34 +244,25 @@ function renderTables(data){
   }).join(""):'<p class="mut">Nessuna prenotazione attiva per questa vista.</p>';
   const tableCard=t=>{
     const all=(t.reservations||[]).filter(b=>["REQUESTED","CONFIRMED"].includes(b.effectiveStatus));
-    if(data.weekend){
-      const half=time=>{
-        const res=all.filter(b=>b.time===time);
-        const hasReq=res.some(b=>b.effectiveStatus==="REQUESTED");
-        const hasConf=res.some(b=>b.effectiveStatus==="CONFIRMED");
-        const state=!res.length?"free":hasConf?"conf":"req";
-        const label=!res.length?"LIBERO":hasConf?"CONFERMATO":"DA CONFERMARE";
-        return `<div class="half ${state}"><div class="turn">${time}</div><div class="half-state">${label}</div><div class="half-who">${res.length?res.map(b=>`${customerName(b.customer)} (${b.people})`).join("<br>"):"Nessuna prenotazione"}</div>${!res.length?`<button type="button" class="bookbtn" onclick="openManual('${t.id}','${time}')">+ Prenota</button>`:""}</div>`;
-      };
-      const any=all.some(b=>["20:00","21:45"].includes(b.time));
-      return `<div class="tbl ${any?"mixed":"free"}"><b>${esc(t.label)}</b><br>
-        <span class="cap">max ${t.capacity} persone${t.manualOnly?" · solo manuale":""}</span>
-        <div class="halves">${half("20:00")}${half("21:45")}</div></div>`;
-    }
-    const res=all.filter(b=>shift==="all"||b.time===shift);
+    const overlapsShift=(b,time)=>{
+      const [hs,he]=shiftInterval(data.date,time);
+      const bs=Date.parse(b.startsAt),be=Date.parse(b.endsAt);
+      return Number.isFinite(bs)&&Number.isFinite(be)?hs<be&&bs<he:b.time===time;
+    };
+    const res=shift==="all"?all:all.filter(b=>overlapsShift(b,shift));
     const hasReq=res.some(b=>b.effectiveStatus==="REQUESTED");
     const hasConf=res.some(b=>b.effectiveStatus==="CONFIRMED");
-    const state=!res.length?"free":hasReq&&hasConf?"mixed":hasConf?"conf":"req";
+    const state=!res.length?"free":hasConf?"conf":"req";
     const stateLabel=!res.length?"LIBERO":hasReq&&hasConf?"PRENOTATO":hasConf?"CONFERMATO":"DA CONFERMARE";
-    return `<div class="tbl ${state}"><b>${esc(t.label)}</b><br>
-      <span class="state">${stateLabel}</span><br>
-      <span class="cap">max ${t.capacity} persone${t.manualOnly?" · solo manuale":""}</span>
-      <div class="who">${res.length?res.map(b=>`<b style="font-size:17px">${esc(b.time)}</b> · ${customerName(b.customer)} (${b.people})`).join("<br>"):"Nessuna prenotazione"}</div>
-      ${(data.shiftTimes||[]).some(time=>(shift==="all"||shift===time)&&tableFreeAt(t,data.date,time))?`<button type="button" class="bookbtn" onclick="openManual('${t.id}','${shift==="all"?"":shift}')">+ Prenota manualmente</button>`:""}</div>`;
+    const rows=res.length?res.map(b=>`<div class="who"><span class="badge ${b.effectiveStatus==="CONFIRMED"?"conf":"req"}">${esc(b.time)}</span><span class="name">${customerName(b.customer)}</span><span>${b.people} pers.</span>${b.outsideCurrentShifts||extraTimes.includes(b.time)?'<span class="mut">già prenotato</span>':""}</div>`).join(""):'<div class="empty">Libero</div>';
+    return `<div class="tbl ${state}"><div class="top"><b>${esc(t.label)}</b><span class="state">${stateLabel}</span></div>
+      <span class="cap">max ${t.capacity} persone${t.manualOnly?" · solo manuale":""}${shift!=="all"?" · turno "+esc(shift):""}</span>
+      ${rows}
+      ${(data.shiftTimes||[]).some(time=>(shift==="all"||shift===time)&&tableFreeAt(t,data.date,time))?`<button type="button" class="bookbtn" onclick="openManual('${t.id}','${shift==="all"?"":shift}')">+ Prenota</button>`:""}</div>`;
   };
   $("tables").innerHTML=["Sala","Saletta"].map(zone=>{
     const zoneTables=(data.tables||[]).filter(t=>t.zoneLabel===zone);
-    return zoneTables.length?`<h2>${zone}</h2><div class="grid">${zoneTables.map(tableCard).join("")}</div>`:"";
+    return zoneTables.length?`<h2 class="zone">${zone}</h2><div class="grid">${zoneTables.map(tableCard).join("")}</div>`:"";
   }).join("");
 }
 async function load(){
