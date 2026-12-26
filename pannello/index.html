@@ -7,7 +7,7 @@
 <meta name="referrer" content="no-referrer">
 <title>Gestione Enjoy</title>
 <style>
-:root{--bg:#111;--card:#1c1a17;--line:#3a352c;--txt:#f5efe4;--mut:#b8ad99;--gold:#d8b978;--orange:#e07a2f;--green:#4caf7d;--red:#d9534f}
+:root{--bg:#111;--card:#1c1a17;--line:#3a352c;--txt:#f5efe4;--mut:#b8ad99;--gold:#d8b978;--orange:#e07a2f;--orange-soft:rgba(224,122,47,.28);--orange-mid:rgba(224,122,47,.55)}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--txt);font-family:-apple-system,system-ui,Segoe UI,Roboto,sans-serif}
 header{position:sticky;top:0;background:#111ee;padding:14px 16px;border-bottom:1px solid var(--line);z-index:5}
 h1{font-size:20px;margin:0;letter-spacing:.04em}h2{font-size:17px;margin:22px 0 10px;color:var(--gold)}
@@ -18,22 +18,35 @@ button{cursor:pointer}button.primary{background:var(--orange);border-color:var(-
 button.small{padding:7px 10px;font-size:14px}button:disabled{opacity:.5}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin:10px 0}
 .badge{display:inline-block;padding:2px 9px;border-radius:99px;font-size:12px;font-weight:700}
-.req{background:#7a5410;color:#ffe1a8}.conf{background:#14532d;color:#b7f0cd}.paid{background:#14532d;color:#b7f0cd}.canc{background:#4a2020;color:#f3b8b8}
+.req{background:rgba(224,122,47,.25);color:#ffd9b8}.conf{background:var(--orange);color:#fff}.paid{background:var(--orange);color:#fff}.canc{background:#2a2a2a;color:#b8ad99}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}
 @media(max-width:620px){.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}main{padding:12px}}
-.tbl{border:3px solid var(--line);border-radius:16px;padding:16px;min-height:158px;background:#171512}
-.tbl.free{background:#0f3d24;border-color:#35c759}
-.tbl.req{background:#4a2c05;border-color:#ff9f2e}
-.tbl.conf{background:#4a1414;border-color:#ff5a52}
-.tbl.mixed{background:linear-gradient(135deg,#4a2c05 0 50%,#4a1414 50% 100%);border-color:#c084fc}
+.tbl{border:2px solid var(--line);border-radius:16px;padding:16px;min-height:158px;background:#0d0c0a}
+.tbl.free{background:#0d0c0a;border-color:var(--line)}
+.tbl.req{background:rgba(224,122,47,.18);border-color:rgba(224,122,47,.75)}
+.tbl.conf{background:rgba(224,122,47,.42);border-color:var(--orange)}
+.tbl.mixed{background:linear-gradient(90deg,rgba(224,122,47,.18) 0 50%,rgba(224,122,47,.42) 50% 100%);border-color:var(--orange)}
 .tbl b{font-size:25px;line-height:1.1}.tbl .state{display:inline-block;margin:8px 0;padding:4px 10px;border-radius:99px;font-size:13px;font-weight:900;letter-spacing:.05em}
-.tbl.free .state{background:#35c759;color:#062b16}.tbl.req .state{background:#ff9f2e;color:#2b1600}
-.tbl.conf .state{background:#ff5a52;color:#fff}.tbl.mixed .state{background:#c084fc;color:#24083d}
+.tbl.free .state{background:#26231f;color:var(--mut);border:1px solid var(--line)}
+.tbl.req .state{background:rgba(224,122,47,.30);color:#ffd9b8}
+.tbl.conf .state{background:var(--orange);color:#fff}.tbl.mixed .state{background:rgba(224,122,47,.55);color:#fff}
 .tbl .who{font-size:16px;line-height:1.45}.tbl .cap{color:#e8dfcf;font-size:14px}
+.halves{display:grid;grid-template-columns:1fr 1fr;gap:0;margin-top:12px;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.half{padding:12px 10px;min-height:96px;background:#0d0c0a}
+.half+.half{border-left:2px solid var(--line)}
+.half.req{background:rgba(224,122,47,.20)}
+.half.conf{background:rgba(224,122,47,.45)}
+.half .turn{font-size:19px;font-weight:900}
+.half .half-state{font-size:12px;font-weight:900;letter-spacing:.05em;margin:4px 0;color:var(--mut)}
+.half.req .half-state{color:#ffd9b8}.half.conf .half-state{color:#fff}
+.half .half-who{font-size:14px;line-height:1.4}
 .legend{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 14px}.legend span{padding:7px 11px;border-radius:99px;font-weight:800;font-size:14px;border:2px solid}
-.legend .free{background:#0f3d24;border-color:#35c759}.legend .req{background:#4a2c05;border-color:#ff9f2e}
-.legend .conf{background:#4a1414;border-color:#ff5a52}.legend .mixed{background:#2b173d;border-color:#c084fc}
-.booking{border-left:8px solid}.booking.req{border-left-color:#ff9f2e;background:#2b1d0c}.booking.conf{border-left-color:#ff5a52;background:#2b1212}
+.legend .free{background:#0d0c0a;border-color:var(--line);color:var(--mut)}
+.legend .req{background:rgba(224,122,47,.18);border-color:rgba(224,122,47,.75)}
+.legend .conf{background:rgba(224,122,47,.42);border-color:var(--orange)}
+.legend .mixed{background:linear-gradient(90deg,#0d0c0a 0 50%,rgba(224,122,47,.45) 50% 100%);border-color:var(--orange)}
+.booking{border-left:8px solid}.booking.req{border-left-color:rgba(224,122,47,.75);background:rgba(224,122,47,.12)}
+.booking.conf{border-left-color:var(--orange);background:rgba(224,122,47,.22)}
 .booking .table-name{font-size:21px}.err{color:#ff9c9c;min-height:20px}
 a{color:var(--gold)}#login{max-width:380px;margin:12vh auto;padding:20px}
 #login input{width:100%;margin:12px 0}#login button{width:100%}
@@ -43,6 +56,11 @@ a{color:var(--gold)}#login{max-width:380px;margin:12vh auto;padding:20px}
 .tab.on{background:var(--orange);border-color:var(--orange);color:#fff}
 .tab .count{display:inline-block;min-width:24px;padding:1px 7px;margin-left:6px;border-radius:99px;background:#0006;color:#fff;font-size:13px;vertical-align:2px}
 .tab:not(.on) .count{background:var(--line);color:var(--txt)}
+.bookbtn{width:100%;margin-top:12px;background:rgba(224,122,47,.16);border:2px solid var(--orange);color:#ffd9b8;font-weight:900;padding:12px}
+.half .bookbtn{padding:10px 6px;font-size:15px}
+dialog{border:2px solid var(--orange);border-radius:18px;background:#171410;color:var(--txt);width:min(94vw,460px);padding:20px}
+dialog::backdrop{background:#000c}dialog label{display:block;margin:13px 0 5px;font-weight:700}
+dialog input,dialog select{width:100%}dialog .actions{display:flex;gap:10px;margin-top:18px}dialog .actions button{flex:1}
 </style>
 </head>
 <body>
@@ -80,7 +98,7 @@ a{color:var(--gold)}#login{max-width:380px;margin:12vh auto;padding:20px}
     <h2>Tutti i tavoli</h2>
     <div class="legend" aria-label="Legenda colori tavoli">
       <span class="free">● LIBERO</span><span class="req">● DA CONFERMARE</span>
-      <span class="conf">● CONFERMATO</span><span class="mixed">● PIÙ PRENOTAZIONI</span>
+      <span class="conf">● CONFERMATO</span><span class="mixed">◐ WEEKEND: 20:00 | 21:45</span>
     </div>
     <div id="tables"></div>
   </section>
@@ -91,11 +109,28 @@ a{color:var(--gold)}#login{max-width:380px;margin:12vh auto;padding:20px}
   </section>
 </main>
 </div>
+<dialog id="manualDialog">
+  <h2 style="margin-top:0">Prenota manualmente</h2>
+  <p class="mut" id="manualWhere"></p>
+  <label for="manualName">Nome cliente</label>
+  <input id="manualName" autocomplete="name" placeholder="Nome">
+  <label for="manualPhone">Telefono (facoltativo)</label>
+  <input id="manualPhone" type="tel" autocomplete="tel" placeholder="Telefono">
+  <label for="manualPeople">Persone</label>
+  <input id="manualPeople" type="number" min="1" step="1" inputmode="numeric">
+  <label for="manualShift">Turno</label>
+  <select id="manualShift"></select>
+  <p class="err" id="manualErr"></p>
+  <div class="actions">
+    <button type="button" id="manualCancel">Annulla</button>
+    <button type="button" class="primary" id="manualSave">Prenota tavolo</button>
+  </div>
+</dialog>
 
 <script>
 const API="https://enjoy-payments.netlify.app/.netlify/functions/";
 let token=sessionStorage.getItem("enjoyPanelToken")||"";
-let shift="all", tablesData=null, tab=sessionStorage.getItem("enjoyPanelTab")==="asporto"?"asporto":"tavoli";
+let shift="all", tablesData=null, manualTable=null, tab=sessionStorage.getItem("enjoyPanelTab")==="asporto"?"asporto":"tavoli";
 function showTab(next){
   tab=next==="asporto"?"asporto":"tavoli";
   sessionStorage.setItem("enjoyPanelTab",tab);
@@ -153,6 +188,44 @@ function freeCompatible(b){
   }).map(x=>x.tableId));
   return (tablesData.tables||[]).filter(t=>t.capacity>=b.people&&!occ.has(t.id));
 }
+function shiftInterval(date,time){const start=Date.parse(date+"T"+time+":00");return[start,start+90*60000]}
+function tableFreeAt(t,date,time){
+  const [start,end]=shiftInterval(date,time);
+  return !(t.reservations||[]).some(b=>{
+    if(!["REQUESTED","CONFIRMED"].includes(b.effectiveStatus))return false;
+    const bs=Date.parse(b.startsAt),be=Date.parse(b.endsAt);
+    return Number.isFinite(bs)&&Number.isFinite(be)?start<be&&bs<end:b.time===time;
+  });
+}
+function openManual(tableId,preferredShift){
+  const t=(tablesData.tables||[]).find(x=>x.id===tableId); if(!t)return;
+  manualTable=t;
+  const free=(tablesData.shiftTimes||[]).filter(time=>tableFreeAt(t,tablesData.date,time));
+  if(!free.length){$("err").textContent=t.label+" è occupato in tutti i turni.";return}
+  $("manualWhere").textContent=`${t.label} · ${tablesData.date} · max ${t.capacity} persone`;
+  $("manualName").value="";$("manualPhone").value="";
+  $("manualPeople").value=Math.min(2,t.capacity);$("manualPeople").max=t.capacity;
+  $("manualShift").innerHTML=free.map(time=>`<option value="${time}">${time}</option>`).join("");
+  $("manualShift").value=free.includes(preferredShift)?preferredShift:free[0];
+  $("manualErr").textContent="";
+  $("manualDialog").showModal();setTimeout(()=>$("manualName").focus(),50);
+}
+async function saveManual(){
+  if(!manualTable)return;
+  const name=$("manualName").value.trim(), people=Number($("manualPeople").value);
+  if(name.length<2){$("manualErr").textContent="Scrivi il nome del cliente.";$("manualName").focus();return}
+  if(!Number.isInteger(people)||people<1||people>manualTable.capacity){$("manualErr").textContent=`Persone da 1 a ${manualTable.capacity}.`;return}
+  $("manualSave").disabled=true;
+  try{
+    await api("admin-table-create",{method:"POST",body:JSON.stringify({
+      tableId:manualTable.id,date:tablesData.date,time:$("manualShift").value,people,
+      customer:{name,phone:$("manualPhone").value.trim()||null},
+      idempotencyKey:"manual-"+Date.now()+"-"+Math.random().toString(36).slice(2,10)
+    })});
+    $("manualDialog").close();await load();
+  }catch(e){$("manualErr").textContent=e.message}
+  finally{$("manualSave").disabled=false}
+}
 function renderTables(data){
   tablesData=data;
   if(shift!=="all"&&!(data.shiftTimes||[]).includes(shift))shift="all";
@@ -178,15 +251,31 @@ function renderTables(data){
       </div></div>`;
   }).join(""):'<p class="mut">Nessuna prenotazione attiva per questa vista.</p>';
   const tableCard=t=>{
-    const res=(t.reservations||[]).filter(b=>["REQUESTED","CONFIRMED"].includes(b.effectiveStatus)&&(shift==="all"||b.time===shift));
+    const all=(t.reservations||[]).filter(b=>["REQUESTED","CONFIRMED"].includes(b.effectiveStatus));
+    if(data.weekend){
+      const half=time=>{
+        const res=all.filter(b=>b.time===time);
+        const hasReq=res.some(b=>b.effectiveStatus==="REQUESTED");
+        const hasConf=res.some(b=>b.effectiveStatus==="CONFIRMED");
+        const state=!res.length?"free":hasConf?"conf":"req";
+        const label=!res.length?"LIBERO":hasConf?"CONFERMATO":"DA CONFERMARE";
+        return `<div class="half ${state}"><div class="turn">${time}</div><div class="half-state">${label}</div><div class="half-who">${res.length?res.map(b=>`${customerName(b.customer)} (${b.people})`).join("<br>"):"Nessuna prenotazione"}</div>${!res.length?`<button type="button" class="bookbtn" onclick="openManual('${t.id}','${time}')">+ Prenota</button>`:""}</div>`;
+      };
+      const any=all.some(b=>["20:00","21:45"].includes(b.time));
+      return `<div class="tbl ${any?"mixed":"free"}"><b>${esc(t.label)}</b><br>
+        <span class="cap">max ${t.capacity} persone${t.manualOnly?" · solo manuale":""}</span>
+        <div class="halves">${half("20:00")}${half("21:45")}</div></div>`;
+    }
+    const res=all.filter(b=>shift==="all"||b.time===shift);
     const hasReq=res.some(b=>b.effectiveStatus==="REQUESTED");
     const hasConf=res.some(b=>b.effectiveStatus==="CONFIRMED");
     const state=!res.length?"free":hasReq&&hasConf?"mixed":hasConf?"conf":"req";
-    const stateLabel=!res.length?"LIBERO":hasReq&&hasConf?"PIÙ PRENOTAZIONI":hasConf?"CONFERMATO":"DA CONFERMARE";
+    const stateLabel=!res.length?"LIBERO":hasReq&&hasConf?"PRENOTATO":hasConf?"CONFERMATO":"DA CONFERMARE";
     return `<div class="tbl ${state}"><b>${esc(t.label)}</b><br>
       <span class="state">${stateLabel}</span><br>
       <span class="cap">max ${t.capacity} persone${t.manualOnly?" · solo manuale":""}</span>
-      <div class="who">${res.length?res.map(b=>`<b style="font-size:17px">${esc(b.time)}</b> · ${customerName(b.customer)} (${b.people})`).join("<br>"):"Nessuna prenotazione"}</div></div>`;
+      <div class="who">${res.length?res.map(b=>`<b style="font-size:17px">${esc(b.time)}</b> · ${customerName(b.customer)} (${b.people})`).join("<br>"):"Nessuna prenotazione"}</div>
+      ${(data.shiftTimes||[]).some(time=>(shift==="all"||shift===time)&&tableFreeAt(t,data.date,time))?`<button type="button" class="bookbtn" onclick="openManual('${t.id}','${shift==="all"?"":shift}')">+ Prenota manualmente</button>`:""}</div>`;
   };
   $("tables").innerHTML=["Sala","Saletta"].map(zone=>{
     const zoneTables=(data.tables||[]).filter(t=>t.zoneLabel===zone);
@@ -233,6 +322,8 @@ $("logout").onclick=logout;
 $("tab-tavoli").onclick=()=>showTab("tavoli");
 $("tab-asporto").onclick=()=>showTab("asporto");
 showTab(tab);
+$("manualCancel").onclick=()=>$("manualDialog").close();
+$("manualSave").onclick=saveManual;
 $("refresh").onclick=load;
 $("date").onchange=load;
 setInterval(()=>{if(!$("app").hidden)load()},60000);
