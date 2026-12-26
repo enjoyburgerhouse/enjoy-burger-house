@@ -172,9 +172,12 @@ function raiseOrderAlert(count){
   let repeats=0;
   alertTimer=setInterval(()=>{repeats++;if(repeats>=4){clearInterval(alertTimer);alertTimer=null;return}playOrderSound()},6000);
 }
+function orderServiceDate(o){
+  return o.serviceDate||o.deliverySlot?.date||o.pickupSlot?.date||"";
+}
 function checkNewPaidOrders(data){
   const today=todayRome();
-  const refs=new Set((data.orders||[]).filter(o=>o.paid&&String(o.paidAt||o.createdAt||"").slice(0,10)===today).map(o=>o.reference).filter(Boolean));
+  const refs=new Set((data.orders||[]).filter(o=>o.paid&&orderServiceDate(o)===today).map(o=>o.reference).filter(Boolean));
   if(knownPaidRefs===null){knownPaidRefs=refs;return}
   const fresh=[...refs].filter(r=>!knownPaidRefs.has(r));
   knownPaidRefs=new Set([...knownPaidRefs,...refs]);
@@ -212,7 +215,7 @@ function phoneLinks(c){
 }
 function renderOrders(data){
   const day=$("date").value;
-  const paid=(data.orders||[]).filter(o=>o.paid&&String(o.paidAt||o.createdAt||"").slice(0,10)===day);
+  const paid=(data.orders||[]).filter(o=>o.paid&&orderServiceDate(o)===day);
   const total=paid.reduce((s,o)=>s+(o.totalCents||0),0);
   $("count-asporto").textContent=paid.length;
   if(!paid.length){$("orders").innerHTML='<p class="mut">Nessun ordine pagato in questa data.</p>';return}
@@ -330,14 +333,23 @@ function renderTables(data){
     return zoneTables.length?`<h2 class="zone">${zone}</h2><div class="grid">${zoneTables.map(tableCard).join("")}</div>`:"";
   }).join("");
 }
+let loadSeq=0;
 async function load(){
+  const seq=++loadSeq;
+  const selectedDate=$("date").value;
+  const today=todayRome();
   $("err").textContent="";
   try{
-    const [orders,tables]=await Promise.all([
-      api("admin-orders"),
-      api("admin-tables?date="+encodeURIComponent($("date").value))
-    ]);
-    checkNewPaidOrders(orders); renderOrders(orders); renderTables(tables);
+    const requests=[
+      api("admin-orders?date="+encodeURIComponent(selectedDate)),
+      api("admin-tables?date="+encodeURIComponent(selectedDate))
+    ];
+    // L'avviso deve riguardare solo il servizio di oggi, anche se nel
+    // pannello è selezionato un altro giorno da consultare.
+    if(selectedDate!==today)requests.push(api("admin-orders?date="+encodeURIComponent(today)));
+    const [orders,tables,todayOrders]=await Promise.all(requests);
+    if(seq!==loadSeq)return;
+    checkNewPaidOrders(todayOrders||orders); renderOrders(orders); renderTables(tables);
     $("updated").textContent="Aggiornato "+new Date().toLocaleTimeString("it-IT",{hour:"2-digit",minute:"2-digit",second:"2-digit"});
   }catch(e){
     if(/401|non valido|autorizzato/i.test(e.message)){logout();$("loginErr").textContent="Password sbagliata."}
