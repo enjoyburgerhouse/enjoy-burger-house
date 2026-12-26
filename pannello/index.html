@@ -11,21 +11,33 @@
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--txt);font-family:-apple-system,system-ui,Segoe UI,Roboto,sans-serif}
 header{position:sticky;top:0;background:#111ee;padding:14px 16px;border-bottom:1px solid var(--line);z-index:5}
 h1{font-size:20px;margin:0;letter-spacing:.04em}h2{font-size:17px;margin:22px 0 10px;color:var(--gold)}
-main{max-width:900px;margin:0 auto;padding:16px}
+main{max-width:1100px;margin:0 auto;padding:16px}
 .mut{color:var(--mut);font-size:13px}.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
-input,select,button{font-size:16px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--txt);padding:11px 12px}
+input,select,button{font-size:17px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--txt);padding:11px 12px}
 button{cursor:pointer}button.primary{background:var(--orange);border-color:var(--orange);color:#fff;font-weight:600}
 button.small{padding:7px 10px;font-size:14px}button:disabled{opacity:.5}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin:10px 0}
 .badge{display:inline-block;padding:2px 9px;border-radius:99px;font-size:12px;font-weight:700}
 .req{background:#7a5410;color:#ffe1a8}.conf{background:#14532d;color:#b7f0cd}.paid{background:#14532d;color:#b7f0cd}.canc{background:#4a2020;color:#f3b8b8}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
-.tbl{border:1px solid var(--line);border-radius:12px;padding:11px;background:#171512}
-.tbl.occ{border-color:var(--orange)}.tbl.free{opacity:.75}
-.tbl b{font-size:16px}.err{color:#ff9c9c;min-height:20px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}
+@media(max-width:620px){.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}main{padding:12px}}
+.tbl{border:3px solid var(--line);border-radius:16px;padding:16px;min-height:158px;background:#171512}
+.tbl.free{background:#0f3d24;border-color:#35c759}
+.tbl.req{background:#4a2c05;border-color:#ff9f2e}
+.tbl.conf{background:#4a1414;border-color:#ff5a52}
+.tbl.mixed{background:linear-gradient(135deg,#4a2c05 0 50%,#4a1414 50% 100%);border-color:#c084fc}
+.tbl b{font-size:25px;line-height:1.1}.tbl .state{display:inline-block;margin:8px 0;padding:4px 10px;border-radius:99px;font-size:13px;font-weight:900;letter-spacing:.05em}
+.tbl.free .state{background:#35c759;color:#062b16}.tbl.req .state{background:#ff9f2e;color:#2b1600}
+.tbl.conf .state{background:#ff5a52;color:#fff}.tbl.mixed .state{background:#c084fc;color:#24083d}
+.tbl .who{font-size:16px;line-height:1.45}.tbl .cap{color:#e8dfcf;font-size:14px}
+.legend{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 14px}.legend span{padding:7px 11px;border-radius:99px;font-weight:800;font-size:14px;border:2px solid}
+.legend .free{background:#0f3d24;border-color:#35c759}.legend .req{background:#4a2c05;border-color:#ff9f2e}
+.legend .conf{background:#4a1414;border-color:#ff5a52}.legend .mixed{background:#2b173d;border-color:#c084fc}
+.booking{border-left:8px solid}.booking.req{border-left-color:#ff9f2e;background:#2b1d0c}.booking.conf{border-left-color:#ff5a52;background:#2b1212}
+.booking .table-name{font-size:21px}.err{color:#ff9c9c;min-height:20px}
 a{color:var(--gold)}#login{max-width:380px;margin:12vh auto;padding:20px}
 #login input{width:100%;margin:12px 0}#login button{width:100%}
-.shiftbtn.on{background:var(--gold);color:#111;font-weight:700}
+.shiftbtn{padding:12px 16px;font-size:17px;font-weight:700}.shiftbtn.on{background:var(--gold);color:#111}
 .tabs{display:flex;gap:8px;margin-top:12px}
 .tab{flex:1;padding:13px 10px;font-size:17px;font-weight:700;border-radius:12px}
 .tab.on{background:var(--orange);border-color:var(--orange);color:#fff}
@@ -66,7 +78,11 @@ a{color:var(--gold)}#login{max-width:380px;margin:12vh auto;padding:20px}
     <p class="mut" id="summary"></p>
     <div id="bookings"></div>
     <h2>Tutti i tavoli</h2>
-    <div class="grid" id="tables"></div>
+    <div class="legend" aria-label="Legenda colori tavoli">
+      <span class="free">● LIBERO</span><span class="req">● DA CONFERMARE</span>
+      <span class="conf">● CONFERMATO</span><span class="mixed">● PIÙ PRENOTAZIONI</span>
+    </div>
+    <div id="tables"></div>
   </section>
 
   <section id="view-asporto" hidden>
@@ -129,24 +145,30 @@ function renderOrders(data){
 }
 function freeCompatible(b){
   if(!tablesData) return [];
-  const occ=new Set((tablesData.bookings||[]).filter(x=>x.reference!==b.reference&&["REQUESTED","CONFIRMED"].includes(x.effectiveStatus)&&x.time===b.time).map(x=>x.tableId));
+  const start=Date.parse(b.startsAt), end=Date.parse(b.endsAt);
+  const occ=new Set((tablesData.bookings||[]).filter(x=>{
+    if(x.reference===b.reference||!["REQUESTED","CONFIRMED"].includes(x.effectiveStatus))return false;
+    const xs=Date.parse(x.startsAt), xe=Date.parse(x.endsAt);
+    return Number.isFinite(start)&&Number.isFinite(xs)?start<xe&&xs<end:x.time===b.time;
+  }).map(x=>x.tableId));
   return (tablesData.tables||[]).filter(t=>t.capacity>=b.people&&!occ.has(t.id));
 }
 function renderTables(data){
   tablesData=data;
+  if(shift!=="all"&&!(data.shiftTimes||[]).includes(shift))shift="all";
   const times=["all",...(data.shiftTimes||[])];
   $("shifts").innerHTML=times.map(t=>`<button class="small shiftbtn ${shift===t?"on":""}" data-shift="${t}">${t==="all"?"Tutta la sera":t}</button>`).join("");
   document.querySelectorAll("[data-shift]").forEach(b=>b.onclick=()=>{shift=b.dataset.shift;renderTables(tablesData)});
   const s=data.summary||{};
-  $("summary").textContent=`${s.totalTables||21} tavoli · richieste da confermare ${s.requested||0} · confermate ${s.confirmed||0}`;
+  $("summary").textContent=`${data.weekend?"Sabato/domenica: turni 20:00 e 21:45 · ":""}${s.totalTables||21} tavoli · richieste da confermare ${s.requested||0} · confermate ${s.confirmed||0}`;
   $("count-tavoli").textContent=(s.requested||0)+(s.confirmed||0);
   let bookings=(data.bookings||[]).filter(b=>["REQUESTED","CONFIRMED"].includes(b.effectiveStatus));
   if(shift!=="all") bookings=bookings.filter(b=>b.time===shift);
   $("bookings").innerHTML=bookings.length?bookings.map(b=>{
     const free=freeCompatible(b);
-    return `<div class="card">
+    return `<div class="card booking ${b.effectiveStatus==="CONFIRMED"?"conf":"req"}">
       <span class="badge ${b.effectiveStatus==="CONFIRMED"?"conf":"req"}">${esc(b.statusLabel||b.effectiveStatus)}</span>
-      <b>${esc(b.tableLabel||"Senza numero di tavolo")}</b> · ${esc(b.time)} · ${b.people} persone<br>
+      <b class="table-name">${esc(b.tableLabel||"Senza numero di tavolo")}</b> · ${esc(b.time)} · ${b.people} persone<br>
       ${customerName(b.customer)}${phoneLinks(b.customer)}${b.notes?"<br>"+esc(b.notes):""}
       <div class="row" style="margin-top:10px">
         ${b.effectiveStatus==="REQUESTED"?`<button class="small primary" onclick="act('confirm','${esc(b.reference)}')">Conferma</button>`:""}
@@ -155,11 +177,20 @@ function renderTables(data){
         <button class="small" ${free.length?"":"disabled"} onclick="moveTable('${esc(b.reference)}')">Sposta</button>
       </div></div>`;
   }).join(""):'<p class="mut">Nessuna prenotazione attiva per questa vista.</p>';
-  $("tables").innerHTML=(data.tables||[]).map(t=>{
+  const tableCard=t=>{
     const res=(t.reservations||[]).filter(b=>["REQUESTED","CONFIRMED"].includes(b.effectiveStatus)&&(shift==="all"||b.time===shift));
-    return `<div class="tbl ${res.length?"occ":"free"}"><b>${esc(t.label)}</b><br>
-      <span class="mut">max ${t.capacity} persone</span><br>
-      ${res.length?res.map(b=>`${esc(b.time)} · ${customerName(b.customer)} (${b.people})`).join("<br>"):"Libero"}</div>`;
+    const hasReq=res.some(b=>b.effectiveStatus==="REQUESTED");
+    const hasConf=res.some(b=>b.effectiveStatus==="CONFIRMED");
+    const state=!res.length?"free":hasReq&&hasConf?"mixed":hasConf?"conf":"req";
+    const stateLabel=!res.length?"LIBERO":hasReq&&hasConf?"PIÙ PRENOTAZIONI":hasConf?"CONFERMATO":"DA CONFERMARE";
+    return `<div class="tbl ${state}"><b>${esc(t.label)}</b><br>
+      <span class="state">${stateLabel}</span><br>
+      <span class="cap">max ${t.capacity} persone${t.manualOnly?" · solo manuale":""}</span>
+      <div class="who">${res.length?res.map(b=>`<b style="font-size:17px">${esc(b.time)}</b> · ${customerName(b.customer)} (${b.people})`).join("<br>"):"Nessuna prenotazione"}</div></div>`;
+  };
+  $("tables").innerHTML=["Sala","Saletta"].map(zone=>{
+    const zoneTables=(data.tables||[]).filter(t=>t.zoneLabel===zone);
+    return zoneTables.length?`<h2>${zone}</h2><div class="grid">${zoneTables.map(tableCard).join("")}</div>`:"";
   }).join("");
 }
 async function load(){
