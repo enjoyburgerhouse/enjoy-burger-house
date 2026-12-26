@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="referrer" content="no-referrer">
+<title>Gestione Tavoli Enjoy</title>
+<style>
+:root{--bg:#111;--card:#1c1a17;--line:#3a352c;--txt:#f5efe4;--mut:#b8ad99;--gold:#d8b978;--orange:#e07a2f;--green:#4caf7d;--red:#d9534f}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--txt);font-family:-apple-system,system-ui,Segoe UI,Roboto,sans-serif}
+header{position:sticky;top:0;background:#111ee;padding:14px 16px;border-bottom:1px solid var(--line);z-index:5}
+h1{font-size:20px;margin:0;letter-spacing:.04em}h2{font-size:17px;margin:22px 0 10px;color:var(--gold)}
+main{max-width:900px;margin:0 auto;padding:16px}
+.mut{color:var(--mut);font-size:13px}.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+input,select,button{font-size:16px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--txt);padding:11px 12px}
+button{cursor:pointer}button.primary{background:var(--orange);border-color:var(--orange);color:#fff;font-weight:600}
+button.small{padding:7px 10px;font-size:14px}button:disabled{opacity:.5}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin:10px 0}
+.badge{display:inline-block;padding:2px 9px;border-radius:99px;font-size:12px;font-weight:700}
+.req{background:#7a5410;color:#ffe1a8}.conf{background:#14532d;color:#b7f0cd}.paid{background:#14532d;color:#b7f0cd}.canc{background:#4a2020;color:#f3b8b8}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.tbl{border:1px solid var(--line);border-radius:12px;padding:11px;background:#171512}
+.tbl.occ{border-color:var(--orange)}.tbl.free{opacity:.75}
+.tbl b{font-size:16px}.err{color:#ff9c9c;min-height:20px}
+a{color:var(--gold)}#login{max-width:380px;margin:12vh auto;padding:20px}
+#login input{width:100%;margin:12px 0}#login button{width:100%}
+.shiftbtn.on{background:var(--gold);color:#111;font-weight:700}
+</style>
+</head>
+<body>
+<div id="login">
+  <h1>Gestione Tavoli Enjoy</h1>
+  <p class="mut">Pagina privata. Inserisci la password del pannello.</p>
+  <input id="pw" type="password" autocomplete="current-password" placeholder="Password" autofocus>
+  <button class="primary" id="enter">Entra</button>
+  <p class="err" id="loginErr"></p>
+</div>
+
+<div id="app" hidden>
+<header>
+  <div class="row" style="justify-content:space-between">
+    <h1>Gestione Tavoli Enjoy</h1>
+    <button class="small" id="logout">Esci</button>
+  </div>
+  <div class="row" style="margin-top:10px">
+    <input type="date" id="date">
+    <button class="small" id="refresh">Aggiorna</button>
+    <span class="mut" id="updated"></span>
+  </div>
+  <p class="err" id="err"></p>
+</header>
+<main>
+  <h2>Ordini pagati</h2>
+  <div id="orders"><p class="mut">Caricamento…</p></div>
+
+  <h2>Tavoli prenotati</h2>
+  <div class="row" id="shifts"></div>
+  <p class="mut" id="summary"></p>
+  <div id="bookings"></div>
+  <h2>Tutti i tavoli</h2>
+  <div class="grid" id="tables"></div>
+</main>
+</div>
+
+<script>
+const API="https://enjoy-payments.netlify.app/.netlify/functions/";
+let token=sessionStorage.getItem("enjoyPanelToken")||"";
+let shift="all", tablesData=null;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const eur=c=>(c/100).toLocaleString("it-IT",{style:"currency",currency:"EUR"});
+const todayRome=()=>new Intl.DateTimeFormat("en-CA",{timeZone:"Europe/Rome"}).format(new Date());
+$("date").value=todayRome();
+
+async function api(path,opts={}){
+  const r=await fetch(API+path,{...opts,headers:{"Content-Type":"application/json","X-Admin-Token":token,...(opts.headers||{})}});
+  const data=await r.json().catch(()=>({}));
+  if(!r.ok) throw new Error(data?.error?.message||data?.message||("Errore "+r.status));
+  return data;
+}
+function customerName(c){return esc([c?.firstName,c?.lastName].filter(Boolean).join(" ")||c?.name||"Cliente")}
+function phoneLinks(c){
+  const p=String(c?.phone||"").replace(/[^\d+]/g,""); if(!p) return "";
+  const wa=p.replace("+","").startsWith("39")?p.replace("+",""):"39"+p.replace("+","");
+  return ` · <a href="tel:${esc(p)}">${esc(c.phone)}</a> · <a href="https://wa.me/${wa}" target="_blank" rel="noopener">WhatsApp</a>`;
+}
+function renderOrders(data){
+  const day=$("date").value;
+  const paid=(data.orders||[]).filter(o=>o.paid&&String(o.paidAt||o.createdAt||"").slice(0,10)===day);
+  const total=paid.reduce((s,o)=>s+(o.totalCents||0),0);
+  if(!paid.length){$("orders").innerHTML='<p class="mut">Nessun ordine pagato in questa data.</p>';return}
+  $("orders").innerHTML=`<p class="mut">${paid.length} ordini · totale ${eur(total)}</p>`+paid.map(o=>{
+    const slot=o.deliverySlot||o.pickupSlot;
+    const when=slot?`${esc(slot.date)} ${esc(slot.time)}`:"";
+    const items=(o.items||[]).map(i=>{
+      const mods=[...(i.removed||[]).map(x=>"senza "+x),...(i.extras||[]).map(x=>"+ "+(x.name||x)),i.choice||""].filter(Boolean).join(", ");
+      return `${i.quantity||1} × ${esc(i.name)}${mods?" ("+esc(mods)+")":""}`;
+    }).join("<br>");
+    const addr=o.customer?.address?(typeof o.customer.address==="string"?o.customer.address:[o.customer.address.street,o.customer.address.city].filter(Boolean).join(", ")):"";
+    return `<div class="card"><span class="badge paid">PAGATO</span>
+      <b>${o.mode==="delivery"?"Consegna":"Ritiro"} ${when}</b><br>
+      ${customerName(o.customer)}${phoneLinks(o.customer)}${addr?"<br>"+esc(addr):""}
+      <div style="margin:8px 0">${items}</div>
+      <b>Totale ${eur(o.totalCents||0)}</b> <span class="mut">${esc(o.reference||"")}</span></div>`;
+  }).join("");
+}
+function freeCompatible(b){
+  if(!tablesData) return [];
+  const occ=new Set((tablesData.bookings||[]).filter(x=>x.reference!==b.reference&&["REQUESTED","CONFIRMED"].includes(x.effectiveStatus)&&x.time===b.time).map(x=>x.tableId));
+  return (tablesData.tables||[]).filter(t=>t.capacity>=b.people&&!occ.has(t.id));
+}
+function renderTables(data){
+  tablesData=data;
+  const times=["all",...(data.shiftTimes||[])];
+  $("shifts").innerHTML=times.map(t=>`<button class="small shiftbtn ${shift===t?"on":""}" data-shift="${t}">${t==="all"?"Tutta la sera":t}</button>`).join("");
+  document.querySelectorAll("[data-shift]").forEach(b=>b.onclick=()=>{shift=b.dataset.shift;renderTables(tablesData)});
+  const s=data.summary||{};
+  $("summary").textContent=`${s.totalTables||21} tavoli · richieste da confermare ${s.requested||0} · confermate ${s.confirmed||0}`;
+  let bookings=(data.bookings||[]).filter(b=>["REQUESTED","CONFIRMED"].includes(b.effectiveStatus));
+  if(shift!=="all") bookings=bookings.filter(b=>b.time===shift);
+  $("bookings").innerHTML=bookings.length?bookings.map(b=>{
+    const free=freeCompatible(b);
+    return `<div class="card">
+      <span class="badge ${b.effectiveStatus==="CONFIRMED"?"conf":"req"}">${esc(b.statusLabel||b.effectiveStatus)}</span>
+      <b>${esc(b.tableLabel||"Senza numero di tavolo")}</b> · ${esc(b.time)} · ${b.people} persone<br>
+      ${customerName(b.customer)}${phoneLinks(b.customer)}${b.notes?"<br>"+esc(b.notes):""}
+      <div class="row" style="margin-top:10px">
+        ${b.effectiveStatus==="REQUESTED"?`<button class="small primary" onclick="act('confirm','${esc(b.reference)}')">Conferma</button>`:""}
+        <button class="small" onclick="if(confirm('Annullare questa prenotazione?'))act('cancel','${esc(b.reference)}')">Annulla</button>
+        <select id="mv-${esc(b.reference)}">${free.map(t=>`<option value="${t.id}">${esc(t.label)} (max ${t.capacity})</option>`).join("")}</select>
+        <button class="small" ${free.length?"":"disabled"} onclick="moveTable('${esc(b.reference)}')">Sposta</button>
+      </div></div>`;
+  }).join(""):'<p class="mut">Nessuna prenotazione attiva per questa vista.</p>';
+  $("tables").innerHTML=(data.tables||[]).map(t=>{
+    const res=(t.reservations||[]).filter(b=>["REQUESTED","CONFIRMED"].includes(b.effectiveStatus)&&(shift==="all"||b.time===shift));
+    return `<div class="tbl ${res.length?"occ":"free"}"><b>${esc(t.label)}</b><br>
+      <span class="mut">max ${t.capacity} persone</span><br>
+      ${res.length?res.map(b=>`${esc(b.time)} · ${customerName(b.customer)} (${b.people})`).join("<br>"):"Libero"}</div>`;
+  }).join("");
+}
+async function load(){
+  $("err").textContent="";
+  try{
+    const [orders,tables]=await Promise.all([
+      api("admin-orders"),
+      api("admin-tables?date="+encodeURIComponent($("date").value))
+    ]);
+    renderOrders(orders); renderTables(tables);
+    $("updated").textContent="Aggiornato "+new Date().toLocaleTimeString("it-IT",{hour:"2-digit",minute:"2-digit",second:"2-digit"});
+  }catch(e){
+    if(/401|non valido|autorizzato/i.test(e.message)){logout();$("loginErr").textContent="Password sbagliata."}
+    else $("err").textContent=e.message;
+  }
+}
+async function act(action,reference){
+  try{await api("admin-table-"+action,{method:"POST",body:JSON.stringify({reference})});await load()}
+  catch(e){$("err").textContent=e.message}
+}
+async function moveTable(reference){
+  const tableId=document.getElementById("mv-"+reference)?.value; if(!tableId)return;
+  try{await api("admin-table-assign",{method:"POST",body:JSON.stringify({reference,tableId})});await load()}
+  catch(e){$("err").textContent=e.message}
+}
+function showApp(){$("login").hidden=true;$("app").hidden=false;load()}
+function logout(){token="";sessionStorage.removeItem("enjoyPanelToken");$("app").hidden=true;$("login").hidden=false;$("pw").value="";$("pw").focus()}
+$("enter").onclick=async()=>{
+  token=$("pw").value.trim().toLowerCase();
+  if(!token)return;
+  $("loginErr").textContent="";
+  try{
+    await api("admin-tables?date="+encodeURIComponent($("date").value));
+    sessionStorage.setItem("enjoyPanelToken",token);
+    showApp();
+  }catch(e){token="";$("loginErr").textContent=/401|non valido|autorizzato/i.test(e.message)?"Password sbagliata.":e.message}
+};
+$("pw").addEventListener("keydown",e=>{if(e.key==="Enter")$("enter").click()});
+$("logout").onclick=logout;
+$("refresh").onclick=load;
+$("date").onchange=load;
+setInterval(()=>{if(!$("app").hidden)load()},60000);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&!$("app").hidden)load()});
+if(token)showApp();
+</script>
+</body>
+</html>
