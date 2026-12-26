@@ -54,6 +54,11 @@ dialog input,dialog select{width:100%}dialog .actions{display:flex;gap:10px;marg
 .arrived{display:inline-flex;align-items:center;gap:9px;padding:9px 12px;border:2px solid var(--orange);border-radius:12px;background:#0d0c0a;font-weight:900;font-size:16px;cursor:pointer;user-select:none}
 .arrived input{width:26px;height:26px;accent-color:var(--orange);margin:0;cursor:pointer}
 .arrived.on{background:#fff;color:#8a430d}
+#orderAlert{margin-top:10px;padding:14px;border:3px solid #fff;border-radius:14px;background:var(--orange);color:#fff;font-size:19px;font-weight:900;text-align:center;cursor:pointer;animation:orderFlash .7s steps(2,start) infinite}
+@keyframes orderFlash{50%{background:#fff;color:#8a430d;border-color:var(--orange)}}
+.tab.new-order{animation:orderFlash .7s steps(2,start) infinite;border-color:#fff}
+.tab.new-order .count{background:#fff;color:#8a430d}
+#soundBtn.on{background:var(--orange);border-color:var(--orange);color:#fff}
 .tbl .arrived{padding:7px 10px;font-size:15px}
 </style>
 </head>
@@ -75,12 +80,14 @@ dialog input,dialog select{width:100%}dialog .actions{display:flex;gap:10px;marg
   <div class="row" style="margin-top:10px">
     <input type="date" id="date">
     <button class="small" id="refresh">Aggiorna</button>
+    <button class="small" id="soundBtn" type="button">🔔 Attiva avviso sonoro</button>
     <span class="mut" id="updated"></span>
   </div>
   <nav class="tabs" aria-label="Sezioni pannello">
     <button class="tab on" id="tab-tavoli" type="button">Tavoli<span class="count" id="count-tavoli">0</span></button>
     <button class="tab" id="tab-asporto" type="button">Asporto<span class="count" id="count-asporto">0</span></button>
   </nav>
+  <div id="orderAlert" hidden role="alert">🔔 NUOVO ORDINE PAGATO — tocca per aprire Asporto</div>
   <p class="err" id="err"></p>
 </header>
 <main>
@@ -125,6 +132,54 @@ dialog input,dialog select{width:100%}dialog .actions{display:flex;gap:10px;marg
 const API="https://enjoy-payments.netlify.app/.netlify/functions/";
 let token=sessionStorage.getItem("enjoyPanelToken")||"";
 let shift="all", tablesData=null, manualTable=null, tab=sessionStorage.getItem("enjoyPanelTab")==="asporto"?"asporto":"tavoli";
+let knownPaidRefs=null, audioCtx=null, alertTimer=null, soundReady=false;
+function unlockSound(){
+  try{
+    audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();
+    if(audioCtx.state==="suspended")audioCtx.resume();
+    soundReady=true;
+    const b=document.getElementById("soundBtn");
+    if(b){b.textContent="🔔 Avviso sonoro attivo";b.classList.add("on")}
+  }catch(e){}
+}
+function beep(start,freq=880){
+  if(!audioCtx)return;
+  const o=audioCtx.createOscillator(),g=audioCtx.createGain();
+  o.type="sine";o.frequency.value=freq;
+  g.gain.setValueAtTime(.0001,start);
+  g.gain.exponentialRampToValueAtTime(.35,start+.03);
+  g.gain.exponentialRampToValueAtTime(.0001,start+.32);
+  o.connect(g).connect(audioCtx.destination);o.start(start);o.stop(start+.35);
+}
+function playOrderSound(){
+  unlockSound();if(!audioCtx)return;
+  const t=audioCtx.currentTime+.05;
+  [0,.42,.84].forEach((d,i)=>beep(t+d,i===1?1175:880));
+}
+function clearOrderAlert(){
+  document.getElementById("orderAlert").hidden=true;
+  document.getElementById("tab-asporto").classList.remove("new-order");
+  if(alertTimer){clearInterval(alertTimer);alertTimer=null}
+}
+function raiseOrderAlert(count){
+  const box=document.getElementById("orderAlert");
+  box.textContent=`🔔 ${count>1?count+" NUOVI ORDINI PAGATI":"NUOVO ORDINE PAGATO"} — tocca per aprire Asporto`;
+  box.hidden=false;
+  document.getElementById("tab-asporto").classList.add("new-order");
+  playOrderSound();
+  if(navigator.vibrate)navigator.vibrate([250,120,250,120,400]);
+  if(alertTimer)clearInterval(alertTimer);
+  let repeats=0;
+  alertTimer=setInterval(()=>{repeats++;if(repeats>=4){clearInterval(alertTimer);alertTimer=null;return}playOrderSound()},6000);
+}
+function checkNewPaidOrders(data){
+  const today=todayRome();
+  const refs=new Set((data.orders||[]).filter(o=>o.paid&&String(o.paidAt||o.createdAt||"").slice(0,10)===today).map(o=>o.reference).filter(Boolean));
+  if(knownPaidRefs===null){knownPaidRefs=refs;return}
+  const fresh=[...refs].filter(r=>!knownPaidRefs.has(r));
+  knownPaidRefs=new Set([...knownPaidRefs,...refs]);
+  if(fresh.length)raiseOrderAlert(fresh.length);
+}
 function showTab(next){
   tab=next==="asporto"?"asporto":"tavoli";
   sessionStorage.setItem("enjoyPanelTab",tab);
@@ -132,6 +187,7 @@ function showTab(next){
   $("view-asporto").hidden=tab!=="asporto";
   $("tab-tavoli").classList.toggle("on",tab==="tavoli");
   $("tab-asporto").classList.toggle("on",tab==="asporto");
+  if(tab==="asporto")clearOrderAlert();
 }
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -281,7 +337,7 @@ async function load(){
       api("admin-orders"),
       api("admin-tables?date="+encodeURIComponent($("date").value))
     ]);
-    renderOrders(orders); renderTables(tables);
+    checkNewPaidOrders(orders); renderOrders(orders); renderTables(tables);
     $("updated").textContent="Aggiornato "+new Date().toLocaleTimeString("it-IT",{hour:"2-digit",minute:"2-digit",second:"2-digit"});
   }catch(e){
     if(/401|non valido|autorizzato/i.test(e.message)){logout();$("loginErr").textContent="Password sbagliata."}
@@ -304,7 +360,7 @@ async function moveTable(reference){
 }
 function showApp(){$("login").hidden=true;$("app").hidden=false;load()}
 function logout(){token="";sessionStorage.removeItem("enjoyPanelToken");$("app").hidden=true;$("login").hidden=false;$("pw").value="";$("pw").focus()}
-$("enter").onclick=async()=>{
+$("enter").onclick=async()=>{unlockSound();
   token=$("pw").value.trim().toLowerCase();
   if(!token)return;
   $("loginErr").textContent="";
@@ -322,8 +378,10 @@ showTab(tab);
 $("manualCancel").onclick=()=>$("manualDialog").close();
 $("manualSave").onclick=saveManual;
 $("refresh").onclick=load;
+$("soundBtn").onclick=()=>{unlockSound();playOrderSound()};
+$("orderAlert").onclick=()=>showTab("asporto");
 $("date").onchange=load;
-setInterval(()=>{if(!$("app").hidden)load()},60000);
+setInterval(()=>{if(!$("app").hidden)load()},20000);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&!$("app").hidden)load()});
 if(token)showApp();
 </script>
