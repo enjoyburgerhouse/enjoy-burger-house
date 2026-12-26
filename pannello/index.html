@@ -146,8 +146,8 @@ async function api(path,opts={}){
   return data;
 }
 function customerName(c){return esc([c?.firstName,c?.lastName].filter(Boolean).join(" ")||c?.name||"Cliente")}
-function tableNameFromId(id){const m=/^(sala|saletta)-(\d+)$/.exec(String(id||""));if(!m)return "";return "Tavolo "+(Number(m[2])+(m[1]==="saletta"?15:0))}
-function tableLabel(x){return x?.label||x?.tableLabel&&/^Tavolo \d+$/.test(x.tableLabel)?(x.label||x.tableLabel):tableNameFromId(x?.id||x?.tableId)||x?.tableLabel||"Senza numero di tavolo"}
+function tableNameFromId(id){const m=/^(sala|saletta)-(\d+)$/.exec(String(id||""));if(!m)return "";return (m[1]==="saletta"?"Saletta ":"Tavolo ")+Number(m[2])}
+function tableLabel(x){return tableNameFromId(x?.id||x?.tableId)||x?.label||x?.tableLabel||"Senza numero di tavolo"}
 function arrivedCheck(b){return `<label class="arrived ${b.arrived?"on":""}"><input type="checkbox" ${b.arrived?"checked":""} onchange="toggleArrived('${esc(b.reference)}',this.checked,this)"> ${b.arrived?"✓ Seduto":"Arrivato / seduto"}</label>`}
 function phoneLinks(c){
   const p=String(c?.phone||"").replace(/[^\d+]/g,""); if(!p) return "";
