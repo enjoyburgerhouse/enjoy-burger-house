@@ -17,27 +17,27 @@ input,select,button{font-size:17px;border-radius:10px;border:1px solid var(--lin
 button{cursor:pointer}button.primary{background:var(--orange);border-color:var(--orange);color:#fff;font-weight:600}
 button.small{padding:7px 10px;font-size:14px}button:disabled{opacity:.5}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin:10px 0}
-.badge{display:inline-block;padding:2px 9px;border-radius:99px;font-size:12px;font-weight:700}
+.badge{display:inline-block;padding:2px 9px;border-radius:99px;font-size:12px;font-weight:700}.badge.seated{background:#fff;color:#8a430d;border:2px solid var(--orange)}
 .req{background:rgba(224,122,47,.25);color:#ffd9b8}.conf{background:var(--orange);color:#fff}.paid{background:var(--orange);color:#fff}.canc{background:#2a2a2a;color:#b8ad99}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
 @media(max-width:620px){.grid{grid-template-columns:1fr;gap:10px}main{padding:10px 10px 28px}.tbl{min-height:0}.shiftbtn{flex:1;padding:12px 6px}.tabs{margin-top:8px}input[type=date]{flex:1;min-width:0}}
 .tbl{border:2px solid var(--line);border-radius:16px;padding:14px 16px;min-height:132px;background:#0d0c0a;display:flex;flex-direction:column;gap:7px}
 .tbl.free{background:#0d0c0a;border-color:var(--line)}
 .tbl.req{background:rgba(224,122,47,.18);border-color:rgba(224,122,47,.75)}
-.tbl.conf{background:rgba(224,122,47,.42);border-color:var(--orange)}
+.tbl.conf{background:rgba(224,122,47,.42);border-color:var(--orange)}.tbl.seated{background:rgba(224,122,47,.62);border-color:#ffb877;box-shadow:inset 0 0 0 2px rgba(255,255,255,.18)}
 .tbl.mixed{background:linear-gradient(90deg,rgba(224,122,47,.18) 0 50%,rgba(224,122,47,.42) 50% 100%);border-color:var(--orange)}
 .tbl .top{display:flex;justify-content:space-between;align-items:center;gap:10px}.tbl b{font-size:24px;line-height:1.1}.tbl .state{display:inline-block;margin:0;padding:5px 10px;border-radius:99px;font-size:12px;font-weight:900;letter-spacing:.04em;white-space:nowrap}
 .tbl.free .state{background:#26231f;color:var(--mut);border:1px solid var(--line)}
 .tbl.req .state{background:rgba(224,122,47,.30);color:#ffd9b8}
-.tbl.conf .state{background:var(--orange);color:#fff}.tbl.mixed .state{background:rgba(224,122,47,.55);color:#fff}
+.tbl.conf .state{background:var(--orange);color:#fff}.tbl.seated .state{background:#fff;color:#8a430d}.tbl.mixed .state{background:rgba(224,122,47,.55);color:#fff}
 .tbl .who{font-size:16px;line-height:1.35;display:flex;align-items:center;gap:8px;flex-wrap:wrap}.tbl .who .name{font-weight:700}.tbl .cap{color:var(--mut);font-size:13px}.tbl .empty{color:var(--mut);font-size:15px}
 .legend{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 4px}.legend span{padding:6px 10px;border-radius:99px;font-weight:800;font-size:13px;border:2px solid}
 .legend .free{background:#0d0c0a;border-color:var(--line);color:var(--mut)}
 .legend .req{background:rgba(224,122,47,.18);border-color:rgba(224,122,47,.75)}
-.legend .conf{background:rgba(224,122,47,.42);border-color:var(--orange)}
+.legend .conf{background:rgba(224,122,47,.42);border-color:var(--orange)}.legend .seated{background:rgba(224,122,47,.62);border-color:#ffb877}
 .legend .mixed{background:linear-gradient(90deg,#0d0c0a 0 50%,rgba(224,122,47,.45) 50% 100%);border-color:var(--orange)}
 .booking{border-left:8px solid}.booking.req{border-left-color:rgba(224,122,47,.75);background:rgba(224,122,47,.12)}
-.booking.conf{border-left-color:var(--orange);background:rgba(224,122,47,.22)}
+.booking.conf{border-left-color:var(--orange);background:rgba(224,122,47,.22)}.booking.seated{border-left-color:#fff;background:rgba(224,122,47,.34)}
 .booking .table-name{font-size:21px}.err{color:#ff9c9c;min-height:20px}
 a{color:var(--gold)}#login{max-width:380px;margin:12vh auto;padding:20px}
 #login input{width:100%;margin:12px 0}#login button{width:100%}
@@ -51,6 +51,10 @@ a{color:var(--gold)}#login{max-width:380px;margin:12vh auto;padding:20px}
 dialog{border:2px solid var(--orange);border-radius:18px;background:#171410;color:var(--txt);width:min(94vw,460px);padding:20px}
 dialog::backdrop{background:#000c}dialog label{display:block;margin:13px 0 5px;font-weight:700}
 dialog input,dialog select{width:100%}dialog .actions{display:flex;gap:10px;margin-top:18px}dialog .actions button{flex:1}
+.arrived{display:inline-flex;align-items:center;gap:9px;padding:9px 12px;border:2px solid var(--orange);border-radius:12px;background:#0d0c0a;font-weight:900;font-size:16px;cursor:pointer;user-select:none}
+.arrived input{width:26px;height:26px;accent-color:var(--orange);margin:0;cursor:pointer}
+.arrived.on{background:#fff;color:#8a430d}
+.tbl .arrived{padding:7px 10px;font-size:15px}
 </style>
 </head>
 <body>
@@ -88,7 +92,7 @@ dialog input,dialog select{width:100%}dialog .actions{display:flex;gap:10px;marg
     <h2>Tavoli</h2>
     <div class="legend" aria-label="Legenda colori tavoli">
       <span class="free">● LIBERO</span><span class="req">● DA CONFERMARE</span>
-      <span class="conf">● CONFERMATO</span>
+      <span class="conf">● CONFERMATO</span><span class="seated">✓ SEDUTO</span>
     </div>
     <div id="tables"></div>
   </section>
@@ -142,6 +146,9 @@ async function api(path,opts={}){
   return data;
 }
 function customerName(c){return esc([c?.firstName,c?.lastName].filter(Boolean).join(" ")||c?.name||"Cliente")}
+function tableNameFromId(id){const m=/^(sala|saletta)-(\d+)$/.exec(String(id||""));if(!m)return "";return "Tavolo "+(Number(m[2])+(m[1]==="saletta"?15:0))}
+function tableLabel(x){return x?.label||x?.tableLabel&&/^Tavolo \d+$/.test(x.tableLabel)?(x.label||x.tableLabel):tableNameFromId(x?.id||x?.tableId)||x?.tableLabel||"Senza numero di tavolo"}
+function arrivedCheck(b){return `<label class="arrived ${b.arrived?"on":""}"><input type="checkbox" ${b.arrived?"checked":""} onchange="toggleArrived('${esc(b.reference)}',this.checked,this)"> ${b.arrived?"✓ Seduto":"Arrivato / seduto"}</label>`}
 function phoneLinks(c){
   const p=String(c?.phone||"").replace(/[^\d+]/g,""); if(!p) return "";
   const wa=p.replace("+","").startsWith("39")?p.replace("+",""):"39"+p.replace("+","");
@@ -191,8 +198,8 @@ function openManual(tableId,preferredShift){
   const t=(tablesData.tables||[]).find(x=>x.id===tableId); if(!t)return;
   manualTable=t;
   const free=(tablesData.shiftTimes||[]).filter(time=>tableFreeAt(t,tablesData.date,time));
-  if(!free.length){$("err").textContent=t.label+" è occupato in tutti i turni.";return}
-  $("manualWhere").textContent=`${t.label} · ${tablesData.date} · max ${t.capacity} persone`;
+  if(!free.length){$("err").textContent=tableLabel(t)+" è occupato in tutti i turni.";return}
+  $("manualWhere").textContent=`${tableLabel(t)} · ${tablesData.date} · max ${t.capacity} persone`;
   $("manualName").value="";$("manualPhone").value="";
   $("manualPeople").value=Math.min(2,t.capacity);$("manualPeople").max=t.capacity;
   $("manualShift").innerHTML=free.map(time=>`<option value="${time}">${time}</option>`).join("");
@@ -225,20 +232,21 @@ function renderTables(data){
   $("shifts").innerHTML=times.map(t=>`<button class="small shiftbtn ${shift===t?"on":""}" data-shift="${t}">${t==="all"?"Tutta la sera":extraTimes.includes(t)?t+" già prenotato":t}</button>`).join("");
   document.querySelectorAll("[data-shift]").forEach(b=>b.onclick=()=>{shift=b.dataset.shift;renderTables(tablesData)});
   const s=data.summary||{};
-  $("summary").textContent=`${data.weekend?"Sabato/domenica: turni 20:00 e 21:45 · ":""}${s.totalTables||21} tavoli · richieste da confermare ${s.requested||0} · confermate ${s.confirmed||0}${extraTimes.length?" · incluse prenotazioni già prese fuori dai nuovi turni":""}`;
+  $("summary").textContent=`${data.weekend?"Sabato/domenica: turni 20:00 e 21:45 · ":""}${s.totalTables||21} tavoli · richieste da confermare ${s.requested||0} · confermate ${s.confirmed||0} · seduti ${s.seated||0}${extraTimes.length?" · incluse prenotazioni già prese fuori dai nuovi turni":""}`;
   $("count-tavoli").textContent=(s.requested||0)+(s.confirmed||0);
   let bookings=(data.bookings||[]).filter(b=>["REQUESTED","CONFIRMED"].includes(b.effectiveStatus));
   if(shift!=="all") bookings=bookings.filter(b=>b.time===shift);
   $("bookings").innerHTML=bookings.length?bookings.map(b=>{
     const free=freeCompatible(b);
-    return `<div class="card booking ${b.effectiveStatus==="CONFIRMED"?"conf":"req"}">
-      <span class="badge ${b.effectiveStatus==="CONFIRMED"?"conf":"req"}">${esc(b.statusLabel||b.effectiveStatus)}</span>
-      <b class="table-name">${esc(b.tableLabel||"Senza numero di tavolo")}</b> · ${esc(b.time)} · ${b.people} persone${b.outsideCurrentShifts||extraTimes.includes(b.time)?' · <b>già prenotato fuori dai nuovi turni</b>':""}<br>
+    return `<div class="card booking ${b.arrived?"seated":b.effectiveStatus==="CONFIRMED"?"conf":"req"}">
+      <span class="badge ${b.arrived?"seated":b.effectiveStatus==="CONFIRMED"?"conf":"req"}">${b.arrived?"✓ SEDUTO":esc(b.statusLabel||b.effectiveStatus)}</span>
+      <b class="table-name">${esc(tableLabel(b))}</b> · ${esc(b.time)} · ${b.people} persone${b.outsideCurrentShifts||extraTimes.includes(b.time)?' · <b>già prenotato fuori dai nuovi turni</b>':""}<br>
       ${customerName(b.customer)}${phoneLinks(b.customer)}${b.notes?"<br>"+esc(b.notes):""}
       <div class="row" style="margin-top:10px">
-        ${b.effectiveStatus==="REQUESTED"?`<button class="small primary" onclick="act('confirm','${esc(b.reference)}')">Conferma</button>`:""}
+        ${arrivedCheck(b)}
+        ${b.effectiveStatus==="REQUESTED"&&!b.arrived?`<button class="small primary" onclick="act('confirm','${esc(b.reference)}')">Conferma</button>`:""}
         <button class="small" onclick="if(confirm('Annullare questa prenotazione?'))act('cancel','${esc(b.reference)}')">Annulla</button>
-        <select id="mv-${esc(b.reference)}">${free.map(t=>`<option value="${t.id}">${esc(t.label)} (max ${t.capacity})</option>`).join("")}</select>
+        <select id="mv-${esc(b.reference)}">${free.map(t=>`<option value="${t.id}">${esc(tableLabel(t))} (max ${t.capacity})</option>`).join("")}</select>
         <button class="small" ${free.length?"":"disabled"} onclick="moveTable('${esc(b.reference)}')">Sposta</button>
       </div></div>`;
   }).join(""):'<p class="mut">Nessuna prenotazione attiva per questa vista.</p>';
@@ -252,10 +260,11 @@ function renderTables(data){
     const res=shift==="all"?all:all.filter(b=>overlapsShift(b,shift));
     const hasReq=res.some(b=>b.effectiveStatus==="REQUESTED");
     const hasConf=res.some(b=>b.effectiveStatus==="CONFIRMED");
-    const state=!res.length?"free":hasConf?"conf":"req";
-    const stateLabel=!res.length?"LIBERO":hasReq&&hasConf?"PRENOTATO":hasConf?"CONFERMATO":"DA CONFERMARE";
-    const rows=res.length?res.map(b=>`<div class="who"><span class="badge ${b.effectiveStatus==="CONFIRMED"?"conf":"req"}">${esc(b.time)}</span><span class="name">${customerName(b.customer)}</span><span>${b.people} pers.</span>${b.outsideCurrentShifts||extraTimes.includes(b.time)?'<span class="mut">già prenotato</span>':""}</div>`).join(""):'<div class="empty">Libero</div>';
-    return `<div class="tbl ${state}"><div class="top"><b>${esc(t.label)}</b><span class="state">${stateLabel}</span></div>
+    const hasSeated=res.some(b=>b.arrived);
+    const state=!res.length?"free":hasSeated?"seated":hasConf?"conf":"req";
+    const stateLabel=!res.length?"LIBERO":hasSeated?"✓ SEDUTO":hasReq&&hasConf?"PRENOTATO":hasConf?"CONFERMATO":"DA CONFERMARE";
+    const rows=res.length?res.map(b=>`<div class="who"><span class="badge ${b.arrived?"seated":b.effectiveStatus==="CONFIRMED"?"conf":"req"}">${b.arrived?"✓ ":""}${esc(b.time)}</span><span class="name">${customerName(b.customer)}</span><span>${b.people} pers.</span>${b.outsideCurrentShifts||extraTimes.includes(b.time)?'<span class="mut">già prenotato</span>':""}${arrivedCheck(b)}</div>`).join(""):'<div class="empty">Libero</div>';
+    return `<div class="tbl ${state}"><div class="top"><b>${esc(tableLabel(t))}</b><span class="state">${stateLabel}</span></div>
       <span class="cap">max ${t.capacity} persone${t.manualOnly?" · solo manuale":""}${shift!=="all"?" · turno "+esc(shift):""}</span>
       ${rows}
       ${(data.shiftTimes||[]).some(time=>(shift==="all"||shift===time)&&tableFreeAt(t,data.date,time))?`<button type="button" class="bookbtn" onclick="openManual('${t.id}','${shift==="all"?"":shift}')">+ Prenota</button>`:""}</div>`;
@@ -282,6 +291,11 @@ async function load(){
 async function act(action,reference){
   try{await api("admin-table-"+action,{method:"POST",body:JSON.stringify({reference})});await load()}
   catch(e){$("err").textContent=e.message}
+}
+async function toggleArrived(reference,arrived,el){
+  if(el)el.disabled=true;
+  try{await api("admin-table-arrived",{method:"POST",body:JSON.stringify({reference,arrived})});await load()}
+  catch(e){$("err").textContent=e.message;await load()}
 }
 async function moveTable(reference){
   const tableId=document.getElementById("mv-"+reference)?.value; if(!tableId)return;
