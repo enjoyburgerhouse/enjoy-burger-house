@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow,noarchive">
 <meta name="referrer" content="no-referrer">
-<title>Gestione Tavoli Enjoy</title>
+<title>Gestione Enjoy</title>
 <style>
 :root{--bg:#111;--card:#1c1a17;--line:#3a352c;--txt:#f5efe4;--mut:#b8ad99;--gold:#d8b978;--orange:#e07a2f;--green:#4caf7d;--red:#d9534f}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--txt);font-family:-apple-system,system-ui,Segoe UI,Roboto,sans-serif}
@@ -26,11 +26,16 @@ button.small{padding:7px 10px;font-size:14px}button:disabled{opacity:.5}
 a{color:var(--gold)}#login{max-width:380px;margin:12vh auto;padding:20px}
 #login input{width:100%;margin:12px 0}#login button{width:100%}
 .shiftbtn.on{background:var(--gold);color:#111;font-weight:700}
+.tabs{display:flex;gap:8px;margin-top:12px}
+.tab{flex:1;padding:13px 10px;font-size:17px;font-weight:700;border-radius:12px}
+.tab.on{background:var(--orange);border-color:var(--orange);color:#fff}
+.tab .count{display:inline-block;min-width:24px;padding:1px 7px;margin-left:6px;border-radius:99px;background:#0006;color:#fff;font-size:13px;vertical-align:2px}
+.tab:not(.on) .count{background:var(--line);color:var(--txt)}
 </style>
 </head>
 <body>
 <div id="login">
-  <h1>Gestione Tavoli Enjoy</h1>
+  <h1>Gestione Enjoy</h1>
   <p class="mut">Pagina privata. Inserisci la password del pannello.</p>
   <input id="pw" type="password" autocomplete="current-password" placeholder="Password" autofocus>
   <button class="primary" id="enter">Entra</button>
@@ -40,7 +45,7 @@ a{color:var(--gold)}#login{max-width:380px;margin:12vh auto;padding:20px}
 <div id="app" hidden>
 <header>
   <div class="row" style="justify-content:space-between">
-    <h1>Gestione Tavoli Enjoy</h1>
+    <h1>Gestione Enjoy</h1>
     <button class="small" id="logout">Esci</button>
   </div>
   <div class="row" style="margin-top:10px">
@@ -48,25 +53,41 @@ a{color:var(--gold)}#login{max-width:380px;margin:12vh auto;padding:20px}
     <button class="small" id="refresh">Aggiorna</button>
     <span class="mut" id="updated"></span>
   </div>
+  <nav class="tabs" aria-label="Sezioni pannello">
+    <button class="tab on" id="tab-tavoli" type="button">Tavoli<span class="count" id="count-tavoli">0</span></button>
+    <button class="tab" id="tab-asporto" type="button">Asporto<span class="count" id="count-asporto">0</span></button>
+  </nav>
   <p class="err" id="err"></p>
 </header>
 <main>
-  <h2>Ordini pagati</h2>
-  <div id="orders"><p class="mut">Caricamento…</p></div>
+  <section id="view-tavoli">
+    <h2>Tavoli prenotati</h2>
+    <div class="row" id="shifts"></div>
+    <p class="mut" id="summary"></p>
+    <div id="bookings"></div>
+    <h2>Tutti i tavoli</h2>
+    <div class="grid" id="tables"></div>
+  </section>
 
-  <h2>Tavoli prenotati</h2>
-  <div class="row" id="shifts"></div>
-  <p class="mut" id="summary"></p>
-  <div id="bookings"></div>
-  <h2>Tutti i tavoli</h2>
-  <div class="grid" id="tables"></div>
+  <section id="view-asporto" hidden>
+    <h2>Ordini pagati asporto e consegna</h2>
+    <div id="orders"><p class="mut">Caricamento…</p></div>
+  </section>
 </main>
 </div>
 
 <script>
 const API="https://enjoy-payments.netlify.app/.netlify/functions/";
 let token=sessionStorage.getItem("enjoyPanelToken")||"";
-let shift="all", tablesData=null;
+let shift="all", tablesData=null, tab=sessionStorage.getItem("enjoyPanelTab")==="asporto"?"asporto":"tavoli";
+function showTab(next){
+  tab=next==="asporto"?"asporto":"tavoli";
+  sessionStorage.setItem("enjoyPanelTab",tab);
+  $("view-tavoli").hidden=tab!=="tavoli";
+  $("view-asporto").hidden=tab!=="asporto";
+  $("tab-tavoli").classList.toggle("on",tab==="tavoli");
+  $("tab-asporto").classList.toggle("on",tab==="asporto");
+}
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const eur=c=>(c/100).toLocaleString("it-IT",{style:"currency",currency:"EUR"});
@@ -89,6 +110,7 @@ function renderOrders(data){
   const day=$("date").value;
   const paid=(data.orders||[]).filter(o=>o.paid&&String(o.paidAt||o.createdAt||"").slice(0,10)===day);
   const total=paid.reduce((s,o)=>s+(o.totalCents||0),0);
+  $("count-asporto").textContent=paid.length;
   if(!paid.length){$("orders").innerHTML='<p class="mut">Nessun ordine pagato in questa data.</p>';return}
   $("orders").innerHTML=`<p class="mut">${paid.length} ordini · totale ${eur(total)}</p>`+paid.map(o=>{
     const slot=o.deliverySlot||o.pickupSlot;
@@ -117,6 +139,7 @@ function renderTables(data){
   document.querySelectorAll("[data-shift]").forEach(b=>b.onclick=()=>{shift=b.dataset.shift;renderTables(tablesData)});
   const s=data.summary||{};
   $("summary").textContent=`${s.totalTables||21} tavoli · richieste da confermare ${s.requested||0} · confermate ${s.confirmed||0}`;
+  $("count-tavoli").textContent=(s.requested||0)+(s.confirmed||0);
   let bookings=(data.bookings||[]).filter(b=>["REQUESTED","CONFIRMED"].includes(b.effectiveStatus));
   if(shift!=="all") bookings=bookings.filter(b=>b.time===shift);
   $("bookings").innerHTML=bookings.length?bookings.map(b=>{
@@ -176,6 +199,9 @@ $("enter").onclick=async()=>{
 };
 $("pw").addEventListener("keydown",e=>{if(e.key==="Enter")$("enter").click()});
 $("logout").onclick=logout;
+$("tab-tavoli").onclick=()=>showTab("tavoli");
+$("tab-asporto").onclick=()=>showTab("asporto");
+showTab(tab);
 $("refresh").onclick=load;
 $("date").onchange=load;
 setInterval(()=>{if(!$("app").hidden)load()},60000);
