@@ -69,6 +69,9 @@ dialog input,dialog select{width:100%}dialog .actions{display:flex;gap:10px;marg
 .grouptable .cap{margin-left:auto;color:var(--mut);font-size:13px;font-weight:600;white-space:nowrap}
 #groupSummary{font-size:16px;font-weight:800;margin:12px 0 0}
 .tbl .arrived{padding:7px 10px;font-size:15px}
+.phoneline{display:flex;gap:8px;flex-wrap:wrap;align-items:center;width:100%;margin-top:4px}
+.phoneline .tel{font-size:21px;font-weight:900;letter-spacing:.02em;color:#fff;text-decoration:none;padding:9px 12px;border:2px solid var(--gold);border-radius:12px;background:#0d0c0a}
+.phoneline .wa{font-size:17px;font-weight:900;color:#fff;text-decoration:none;padding:10px 14px;border-radius:12px;background:#1faa55;border:2px solid #1faa55}
 </style>
 </head>
 <body>
@@ -243,7 +246,7 @@ function arrivedCheck(b){return `<label class="arrived ${b.arrived?"on":""}"><in
 function phoneLinks(c){
   const p=String(c?.phone||"").replace(/[^\d+]/g,""); if(!p) return "";
   const wa=p.replace("+","").startsWith("39")?p.replace("+",""):"39"+p.replace("+","");
-  return ` · <a href="tel:${esc(p)}">${esc(c.phone)}</a> · <a href="https://wa.me/${wa}" target="_blank" rel="noopener">WhatsApp</a>`;
+  return `<span class="phoneline"><a class="tel" href="tel:${esc(p)}">📞 ${esc(c.phone)}</a><a class="wa" href="https://wa.me/${wa}" target="_blank" rel="noopener">WhatsApp</a></span>`;
 }
 function renderOrders(data){
   const day=$("date").value;
