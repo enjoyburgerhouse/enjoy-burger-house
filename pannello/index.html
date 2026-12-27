@@ -106,7 +106,6 @@ dialog input,dialog select{width:100%}dialog .actions{display:flex;gap:10px;marg
     <div class="row" id="shifts"></div>
     <button type="button" class="groupbtn" id="groupOpen">+ Tavolata (più tavoli uniti)</button>
     <p class="mut" id="summary"></p>
-    <div id="bookings"></div>
     <h2>Tavoli</h2>
     <div class="legend" aria-label="Legenda colori tavoli">
       <span class="free">● LIBERO</span><span class="req">● DA CONFERMARE</span>
@@ -380,39 +379,6 @@ function renderTables(data){
   const s=data.summary||{};
   $("summary").textContent=`${data.weekend?`Turni ${(data.shiftTimes||[]).join(", ")} · `:""}${s.totalTables||22} tavoli · richieste da confermare ${s.requested||0} · confermate ${s.confirmed||0} · seduti ${s.seated||0}${extraTimes.length?" · incluse prenotazioni già prese fuori dai nuovi turni":""}`;
   $("count-tavoli").textContent=(s.requested||0)+(s.confirmed||0);
-  let bookings=(data.bookings||[]).filter(b=>["REQUESTED","CONFIRMED"].includes(b.effectiveStatus));
-  if(shift!=="all") bookings=bookings.filter(b=>b.time===shift);
-  const seenGroups=new Set();
-  bookings=bookings.filter(b=>{
-    if(!b.groupId)return true;
-    if(seenGroups.has(b.groupId))return false;
-    seenGroups.add(b.groupId);return true;
-  });
-  $("bookings").innerHTML=bookings.length?bookings.map(b=>{
-    if(b.groupId){
-      const labels=(b.groupTableLabels&&b.groupTableLabels.length?b.groupTableLabels:[tableLabel(b)]).join(" + ");
-      return `<div class="card booking ${b.arrived?"seated":"conf"}">
-        <span class="badge group">TAVOLATA</span>
-        <b class="table-name">${esc(labels)}</b> · ${esc(b.time)} · ${b.groupPeople||b.people} persone in totale<br>
-        ${customerName(b.customer)}${phoneLinks(b.customer)}${b.notes?"<br>"+esc(b.notes):""}
-        <div class="row" style="margin-top:10px">
-          ${arrivedCheck(b)}
-          <button class="small" onclick="if(confirm('Annullare tutta la tavolata? Si liberano tutti i tavoli.'))act('cancel','${esc(b.reference)}')">Annulla tavolata</button>
-        </div></div>`;
-    }
-    const free=freeCompatible(b);
-    return `<div class="card booking ${b.arrived?"seated":b.effectiveStatus==="CONFIRMED"?"conf":"req"}">
-      <span class="badge ${b.arrived?"seated":b.effectiveStatus==="CONFIRMED"?"conf":"req"}">${b.arrived?"✓ SEDUTO":esc(b.statusLabel||b.effectiveStatus)}</span>
-      <b class="table-name">${esc(tableLabel(b))}</b> · ${esc(b.time)} · ${b.people} persone${b.outsideCurrentShifts||extraTimes.includes(b.time)?' · <b>già prenotato fuori dai nuovi turni</b>':""}<br>
-      ${customerName(b.customer)}${phoneLinks(b.customer)}${b.notes?"<br>"+esc(b.notes):""}
-      <div class="row" style="margin-top:10px">
-        ${arrivedCheck(b)}
-        ${b.effectiveStatus==="REQUESTED"&&!b.arrived?`<button class="small primary" onclick="act('confirm','${esc(b.reference)}')">Conferma</button>`:""}
-        <button class="small" onclick="if(confirm('Annullare questa prenotazione?'))act('cancel','${esc(b.reference)}')">Annulla</button>
-        <select id="mv-${esc(b.reference)}">${free.map(t=>`<option value="${t.id}">${esc(tableLabel(t))} (max ${t.capacity})</option>`).join("")}</select>
-        <button class="small" ${free.length?"":"disabled"} onclick="moveTable('${esc(b.reference)}')">Sposta</button>
-      </div></div>`;
-  }).join(""):'<p class="mut">Nessuna prenotazione attiva per questa vista.</p>';
   const tableCard=t=>{
     const all=(t.reservations||[]).filter(b=>["REQUESTED","CONFIRMED"].includes(b.effectiveStatus));
     const overlapsShift=(b,time)=>{
@@ -426,7 +392,15 @@ function renderTables(data){
     const hasSeated=res.some(b=>b.arrived);
     const state=!res.length?"free":hasSeated?"seated":hasConf?"conf":"req";
     const stateLabel=!res.length?"LIBERO":hasSeated?"✓ SEDUTO":hasReq&&hasConf?"PRENOTATO":hasConf?"CONFERMATO":"DA CONFERMARE";
-    const rows=res.length?res.map(b=>`<div class="who"><span class="badge ${b.arrived?"seated":b.effectiveStatus==="CONFIRMED"?"conf":"req"}">${b.arrived?"✓ ":""}${esc(b.time)}</span><span class="name">${customerName(b.customer)}</span><span>${b.groupId?"Tavolata · "+(b.groupPeople||b.people)+" pers. totali":b.people+" pers."}</span>${b.outsideCurrentShifts||extraTimes.includes(b.time)?'<span class="mut">già prenotato</span>':""}${arrivedCheck(b)}</div>`).join(""):'<div class="empty">Libero</div>';
+    const rows=res.length?res.map(b=>{
+      const free=b.groupId?[]:freeCompatible(b);
+      return `<div class="who"><span class="badge ${b.arrived?"seated":b.effectiveStatus==="CONFIRMED"?"conf":"req"}">${b.arrived?"✓ ":""}${esc(b.time)}</span><span class="name">${customerName(b.customer)}</span><span>${b.groupId?"Tavolata · "+(b.groupPeople||b.people)+" pers. totali":b.people+" pers."}</span>${b.outsideCurrentShifts||extraTimes.includes(b.time)?'<span class="mut">già prenotato</span>':""}${phoneLinks(b.customer)}${b.notes?`<span class="mut">${esc(b.notes)}</span>`:""}${arrivedCheck(b)}
+      <span class="row" style="margin-top:8px">
+        ${b.effectiveStatus==="REQUESTED"&&!b.arrived?`<button class="small primary" onclick="act('confirm','${esc(b.reference)}')">Conferma</button>`:""}
+        ${b.groupId?`<button class="small" onclick="if(confirm('Annullare tutta la tavolata? Si liberano tutti i tavoli.'))act('cancel','${esc(b.reference)}')">Annulla tavolata</button>`:`<button class="small" onclick="if(confirm('Annullare questa prenotazione?'))act('cancel','${esc(b.reference)}')">Annulla</button>
+        <select id="mv-${esc(b.reference)}">${free.map(x=>`<option value="${x.id}">${esc(tableLabel(x))} (max ${x.capacity})</option>`).join("")}</select>
+        <button class="small" ${free.length?"":"disabled"} onclick="moveTable('${esc(b.reference)}')">Sposta</button>`}
+      </span></div>`}).join(""):'<div class="empty">Libero</div>';
     return `<div class="tbl ${state}"><div class="top"><b>${esc(tableLabel(t))}</b><span class="state">${stateLabel}</span></div>
       <span class="cap">max ${t.capacity} persone${t.manualOnly?" · solo manuale":""}${shift!=="all"?" · turno "+esc(shift):""}</span>
       ${rows}
