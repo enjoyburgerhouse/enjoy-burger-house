@@ -53,6 +53,11 @@ h1 em{font-style:normal;color:var(--gold-pale)}
 .choice h2{font-family:var(--serif);font-weight:500;text-transform:uppercase;letter-spacing:.1em;font-size:19px;margin:0 0 8px;line-height:1.35}
 .choice p{margin:0;color:var(--muted);font-weight:300;font-size:14.5px;line-height:1.55}
 .choice p b{color:var(--gold-pale);font-weight:500}
+.choice:disabled{opacity:.62;cursor:not-allowed}
+.choice:disabled:hover{border-color:var(--line);transform:none}
+.soon{display:inline-block;margin:0 auto 12px;padding:5px 12px;border:1px solid var(--gold-mid);border-radius:999px;
+  color:var(--gold-pale);font-size:11px;letter-spacing:.18em;text-transform:uppercase}
+.mode-switch button:disabled{opacity:.55;cursor:not-allowed}
 .home-foot{margin:34px 0 0;color:var(--dim);font-size:13.5px;font-weight:300;line-height:1.7}
 .site-link{display:inline-flex;align-items:center;gap:8px;margin-top:22px;color:var(--muted);text-decoration:none;
   border:1px solid var(--line);border-radius:999px;padding:11px 22px;min-height:44px;
@@ -240,10 +245,11 @@ a.btn{text-decoration:none}
         <h2>Asporto</h2>
         <p>Scegli <b>giorno e orario</b> dal calendario.<br><b>Gratis, senza minimo.</b></p>
       </button>
-      <button class="choice" type="button" data-mode="consegna">
+      <button class="choice" type="button" data-mode="consegna" id="deliveryChoice" disabled aria-disabled="true">
         <svg class="ic" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5.5" cy="17.5" r="3.2"/><circle cx="18.5" cy="17.5" r="3.2"/><path d="M5.5 17.5 9 10h5l2.2 4.2M9 10 7.6 6.2H5M14 10l1.6-3.4h2.6l1.7 7.7M8.7 17.5h6.6"/></svg>
+        <span class="soon" id="deliverySoon">Prossimamente</span>
         <h2>Consegna a domicilio</h2>
-        <p>Solo Gioia Tauro, minimo <b>20 euro</b>, consegna <b>5 euro</b>.<br>Fasce <b>20:00–22:40</b>, max 2 ogni 20 minuti.</p>
+        <p id="deliveryChoiceText">Dopo le feste saremo anche a casa tua.<br>Per ora puoi ordinare in <b>asporto</b>.</p>
       </button>
     </div>
     <p class="home-foot">19:00–23:00 · martedì chiuso · aperti 29 dic e 6 gen<br>Via Giuseppe Lomoro 40</p>
@@ -261,7 +267,7 @@ a.btn{text-decoration:none}
       </div>
       <div class="mode-switch" role="group" aria-label="Modalità ordine">
         <button type="button" data-mode="asporto" aria-pressed="true">Asporto</button>
-        <button type="button" data-mode="consegna" aria-pressed="false">Consegna</button>
+        <button type="button" data-mode="consegna" id="deliveryModeBtn" aria-pressed="false" disabled aria-disabled="true">Consegna · Prossimamente</button>
       </div>
       <p class="top-info" id="topInfo"></p>
       <nav class="catnav" id="catNav" aria-label="Categorie"></nav>
@@ -456,6 +462,23 @@ var PHOTOS={
 var mode="asporto", cart=[], current=null, view="cart";
 var form={name:"",phone:"",address:""};
 var DELIVERY_FEE=5, DELIVERY_MIN=20;
+/* Consegna sospesa per le feste fino al 06/01/2027 incluso (Europe/Rome):
+   scelta visibile con "Prossimamente" ma non ordinabile; asporto attivo.
+   Dal 07/01/2027 si riattiva da sola. */
+var DELIVERY_SUSPENDED_UNTIL="2027-01-06";
+function deliverySuspended(){return romeNow().date<=DELIVERY_SUSPENDED_UNTIL;}
+function applyDeliverySuspension(){
+  var off=deliverySuspended();
+  var card=$("deliveryChoice"), soon=$("deliverySoon"), txt=$("deliveryChoiceText"), btn=$("deliveryModeBtn");
+  if(card){card.disabled=off;card.setAttribute("aria-disabled",off?"true":"false");}
+  if(soon)soon.hidden=!off;
+  if(txt)txt.innerHTML=off
+    ? "Dopo le feste saremo anche a casa tua.<br>Per ora puoi ordinare in <b>asporto</b>."
+    : "Solo Gioia Tauro, minimo <b>20 euro</b>, consegna <b>5 euro</b>.<br>Fasce <b>20:00–22:40</b>, max 2 ogni 20 minuti.";
+  if(btn){btn.disabled=off;btn.setAttribute("aria-disabled",off?"true":"false");
+    btn.textContent=off?"Consegna · Prossimamente":"Consegna";}
+  if(off&&mode==="consegna")mode="asporto";
+}
 var PAY_BASE="https://enjoy-payments.netlify.app/.netlify/functions";
 var calState={
   consegna:{days:[],loaded:false,error:false,fetchedAt:0,selDate:"",selTime:"",msg:""},
@@ -471,15 +494,17 @@ function statusText(){
   var specialOpen=(now.getFullYear()===2026&&md===1229)||(now.getFullYear()===2027&&md===106);
   if(holiday&&!specialOpen) return "Chiusi per le festività. Puoi ordinare per i <b>prossimi giorni</b> dal calendario.";
   if(d===2&&!specialOpen) return "Oggi è martedì: <b>giorno di chiusura</b>. Puoi ordinare per i prossimi giorni.";
-  if(mins<19*60) return "Apriamo alle <b>19:00</b>. Consegne in fascia dalle <b>20:00</b>.";
+  if(mins<19*60) return deliverySuspended() ? "Apriamo alle <b>19:00</b>. Asporto disponibile, consegna a domicilio <b>prossimamente</b>." : "Apriamo alle <b>19:00</b>. Consegne in fascia dalle <b>20:00</b>.";
   if(mins>=23*60) return "Per stasera abbiamo chiuso. <b>Domani dalle 19:00.</b>";
-  if(mins>22*60+40) return "Siamo aperti fino alle 23:00. <b>Fasce consegna fino alle 22:40.</b>";
+  if(mins>22*60+40) return deliverySuspended() ? "Siamo aperti fino alle 23:00 per l'<b>asporto</b>. Consegna <b>prossimamente</b>." : "Siamo aperti fino alle 23:00. <b>Fasce consegna fino alle 22:40.</b>";
   return "Siamo aperti: <b>ordina ora</b>, fino alle 23:00.";
 }
+applyDeliverySuspension();
 $("statusLine").innerHTML=statusText();
 
 /* ===== scelta modalità ===== */
 function setMode(m,goMenu){
+  if(m==="consegna"&&deliverySuspended())m="asporto";
   mode=m;
   Array.prototype.forEach.call(document.querySelectorAll(".mode-switch button"),function(b){
     b.setAttribute("aria-pressed",b.dataset.mode===m?"true":"false");
@@ -921,6 +946,10 @@ function apiError(data,status){
   return {message:msg,code:String(code),status:status};
 }
 function createCheckout(btn,errEl){
+  if(mode==="consegna"&&deliverySuspended()){
+    errEl.textContent="Consegna a domicilio prossimamente, dopo le feste. Per ora è disponibile l'asporto.";
+    errEl.classList.add("show");return;
+  }
   var payload={
     mode:mode==="consegna"?"delivery":"pickup",
     customer:{name:form.name,phone:form.phone,address:mode==="consegna"?form.address:""},
