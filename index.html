@@ -562,12 +562,12 @@ input[type="text"],input[type="tel"]{width:100%;min-height:52px;background:#100e
             <div class="book-step"><span class="n">02</span><label>Che giorno?</label></div>
             <p class="cal-status" id="calStatus" aria-live="polite">Prima scegli quante persone siete, poi qui compaiono i prossimi 14 giorni con i posti liberi.</p>
             <div class="cal-grid" id="calGrid" role="group" aria-label="Calendario dei prossimi 14 giorni"></div>
-            <p class="book-note" id="weekendNote" aria-live="polite">Sabato e domenica due turni: <b style="color:var(--ivory);font-weight:500">20:00 e 21:45</b>. Tutti i tavoli sono prenotabili online fino a 6 persone.</p>
+            <p class="book-note" id="weekendNote" aria-live="polite">Sabato due turni <b style="color:var(--ivory);font-weight:500">20:00 e 21:45</b>, domenica tre turni <b style="color:var(--ivory);font-weight:500">20:00, 21:00 e 21:45</b>. Tutti i tavoli sono prenotabili online fino a 6 persone.</p>
           </div>
           <div class="field" id="slotField" hidden>
             <div class="book-step"><span class="n">03</span><label>A che ora?</label></div>
             <div class="slot-grid" id="times" role="group" aria-label="Turni disponibili"></div>
-            <p class="book-note">Dal lunedì al venerdì turni 20:00 · 20:30 · 21:00 · 21:30 · 21:45. Sabato e domenica due turni: 20:00 e 21:45 — il tavolo resta vostro per circa 1 ora e 30, poi torna libero per chi viene dopo.</p>
+            <p class="book-note">Dal lunedì al venerdì turni 20:00 · 20:30 · 21:00 · 21:30 · 21:45. Sabato 20:00 e 21:45, domenica 20:00, 21:00 e 21:45 — il tavolo resta vostro per circa 1 ora e 30, poi torna libero per chi viene dopo.</p>
           </div>
           <div class="field name-grid">
             <div>
@@ -718,7 +718,7 @@ input[type="text"],input[type="tel"]{width:100%;min-height:52px;background:#100e
      Online si prenota fino a 6 persone; da 7 in su si chiama il locale.
      Turni tavoli SOLO 20:00, 20:30, 21:00, 21:30, 21:45 (mai 19:xx/22:xx:
      eventuali altri orari del backend vengono scartati qui sotto).
-     Weekend (sabato/domenica): solo due turni, 20:00 e 21:45;
+     Sabato: 20:00 e 21:45. Domenica: 20:00, 21:00 e 21:45;
      tutti i tavoli sono prenotabili online fino a 6 persone.
      Disponibilità e riserva arrivano dal backend live (Netlify Functions):
      GET  table-availability?people=N  → calendario 14 giorni, turni liberi/occupati
@@ -726,7 +726,9 @@ input[type="text"],input[type="tel"]{width:100%;min-height:52px;background:#100e
   var BOOK_API="https://enjoy-payments.netlify.app/.netlify/functions/";
   var BOOK_WA="393465800126"; /* WhatsApp prenotazioni: numero del locale */
   var TURNS=["20:00","20:30","21:00","21:30","21:45"];
-  var WEEKEND_TURNS=["20:00","21:45"];
+  var SATURDAY_TURNS=["20:00","21:45"];
+  var SUNDAY_TURNS=["20:00","21:00","21:45"];
+  function turnsForDay(d){return d.getDay()===6?SATURDAY_TURNS:(d.getDay()===0?SUNDAY_TURNS:TURNS);}
   var bk={people:null,days:null,date:null,time:null,loading:false,token:0,sent:false};
   var peopleEl=document.getElementById("people"), timesEl=document.getElementById("times"),
       calGrid=document.getElementById("calGrid"), calStatus=document.getElementById("calStatus"),
@@ -783,12 +785,10 @@ input[type="text"],input[type="tel"]{width:100%;min-height:52px;background:#100e
       var byTime={};
       (Array.isArray(rawSlots)?rawSlots:[]).forEach(function(s){var n=normSlot(s);if(n)byTime[n.time]=n;});
       var closed=raw.closed===true||raw.chiuso===true||knownClosed(d);
-      /* Weekend: solo 20:00 e 21:45, con tutti i tavoli online
-         fino a 6 persone. Gli slot mostrati sono quelli restituiti
-         dal backend per questi due turni. */
+      /* Sabato 20:00/21:45, domenica 20:00/21:00/21:45. */
       var weekend=raw.weekend===true||d.getDay()===0||d.getDay()===6;
       var todayIso=isoOf(new Date()), now=new Date();
-      var allowedTurns=weekend?WEEKEND_TURNS:TURNS;
+      var allowedTurns=turnsForDay(d);
       var slots=allowedTurns.map(function(t){
         var s=byTime[t]||{time:t,available:false,remaining:null};
         if(closed)s.available=false;
@@ -819,7 +819,7 @@ input[type="text"],input[type="tel"]{width:100%;min-height:52px;background:#100e
   }
   function updateWeekendNote(){
     if(!weekendNote)return;
-    weekendNote.innerHTML="Sabato e domenica due turni: <b style=\"color:var(--ivory);font-weight:500\">20:00 e 21:45</b>. Tutti i tavoli sono prenotabili online fino a 6 persone.";
+    weekendNote.innerHTML="Sabato due turni <b style=\"color:var(--ivory);font-weight:500\">20:00 e 21:45</b>, domenica tre turni <b style=\"color:var(--ivory);font-weight:500\">20:00, 21:00 e 21:45</b>. Tutti i tavoli sono prenotabili online fino a 6 persone.";
   }
   function renderCalendar(){
     calGrid.innerHTML="";
@@ -830,7 +830,7 @@ input[type="text"],input[type="tel"]{width:100%;min-height:52px;background:#100e
       b.className="cal-day";b.type="button";
       b.disabled=!day.anyFree;
       b.setAttribute("aria-pressed",bk.date===day.date?"true":"false");
-      b.setAttribute("aria-label",fmtDay(day.date)+(day.closed?", chiuso":(day.anyFree?(day.weekend?", turni 20:00 e 21:45 liberi":", orari liberi"):", tutto pieno")));
+      b.setAttribute("aria-label",fmtDay(day.date)+(day.closed?", chiuso":(day.anyFree?(day.weekend?", turni "+turnsForDay(d).join(", ")+" liberi":", orari liberi"):", tutto pieno")));
       b.innerHTML='<span class="dow">'+d.toLocaleDateString("it-IT",{weekday:"short"}).replace(".","")+'</span>'+
         '<span class="num">'+d.getDate()+'</span>'+
         '<span class="mon">'+d.toLocaleDateString("it-IT",{month:"short"}).replace(".","")+'</span>'+
@@ -931,8 +931,8 @@ input[type="text"],input[type="tel"]{width:100%;min-height:52px;background:#100e
     if(!bk.people){bkErr("Prima scegli quante persone siete.");peopleEl.scrollIntoView({block:"center"});return;}
     if(bk.loading){bkErr("Un attimo: sto caricando gli orari liberi.");return;}
     var selDay=(bk.days||[]).filter(function(x){return x.date===bk.date;})[0];
-    var allowedTurns=selDay&&selDay.weekend?WEEKEND_TURNS:TURNS;
-    if(!bk.date||!bk.time||allowedTurns.indexOf(bk.time)<0){bkErr(selDay&&selDay.weekend?"Sabato e domenica due turni: 20:00 e 21:45. Scegli un turno libero nel calendario.":"Scegli un giorno e un turno libero nel calendario (20:00, 20:30, 21:00, 21:30 o 21:45).");return;}
+    var allowedTurns=selDay?turnsForDay(parseDay(selDay.date)):TURNS;
+    if(!bk.date||!bk.time||allowedTurns.indexOf(bk.time)<0){bkErr(selDay&&selDay.weekend?"Scegli un turno libero nel calendario: sabato 20:00 e 21:45, domenica 20:00, 21:00 e 21:45.":"Scegli un giorno e un turno libero nel calendario (20:00, 20:30, 21:00, 21:30 o 21:45).");return;}
     var first=bookFirst.value.trim(),last=bookLast.value.trim(),phone=bookPhone.value.trim();
     var digits=phone.replace(/\D/g,"").replace(/^39(?=\d{9,10}$)/,"");
     if(!first||!last||digits.length<9){
