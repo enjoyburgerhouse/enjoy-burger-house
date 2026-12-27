@@ -246,7 +246,7 @@ a.btn{text-decoration:none}
         <p>Solo Gioia Tauro, minimo <b>20 euro</b>, consegna <b>5 euro</b>.<br>Fasce <b>20:00–22:40</b>, max 2 ogni 20 minuti.</p>
       </button>
     </div>
-    <p class="home-foot">19:00–23:00 · martedì chiuso<br>Via Giuseppe Lomoro 40</p>
+    <p class="home-foot">19:00–23:00 · martedì chiuso · aperti 29 dic e 6 gen<br>Via Giuseppe Lomoro 40</p>
     <a class="site-link" href="https://enjoyburgerhouse.it/">Vai al sito <span class="arr" aria-hidden="true">→</span></a>
   </div>
 </section>
@@ -468,8 +468,9 @@ function statusText(){
   var now=new Date(), d=now.getDay(), mins=now.getHours()*60+now.getMinutes();
   var md=(now.getMonth()+1)*100+now.getDate();
   var holiday=(md===1224||md===1225||md===1231||md===101);
-  if(holiday) return "Chiusi per le festività. Puoi ordinare per i <b>prossimi giorni</b> dal calendario.";
-  if(d===2) return "Oggi è martedì: <b>giorno di chiusura</b>. Puoi ordinare per i prossimi giorni.";
+  var specialOpen=(now.getFullYear()===2026&&md===1229)||(now.getFullYear()===2027&&md===106);
+  if(holiday&&!specialOpen) return "Chiusi per le festività. Puoi ordinare per i <b>prossimi giorni</b> dal calendario.";
+  if(d===2&&!specialOpen) return "Oggi è martedì: <b>giorno di chiusura</b>. Puoi ordinare per i prossimi giorni.";
   if(mins<19*60) return "Apriamo alle <b>19:00</b>. Consegne in fascia dalle <b>20:00</b>.";
   if(mins>=23*60) return "Per stasera abbiamo chiuso. <b>Domani dalle 19:00.</b>";
   if(mins>22*60+40) return "Siamo aperti fino alle 23:00. <b>Fasce consegna fino alle 22:40.</b>";
@@ -485,7 +486,7 @@ function setMode(m,goMenu){
   });
   $("topInfo").innerHTML = m==="asporto" ? "Ritiro · Via Giuseppe Lomoro 40 · <b>scegli giorno e orario</b>" : "Consegna · Gioia Tauro · <b>fasce 20:00–22:40</b>";
   $("modeNote").innerHTML = m==="asporto"
-    ? "<b>Asporto</b> · ritiro in Via Giuseppe Lomoro 40, gratis e senza minimo. Al carrello scegli giorno e orario dal calendario dei prossimi 14 giorni (martedì chiuso)."
+    ? "<b>Asporto</b> · ritiro in Via Giuseppe Lomoro 40, gratis e senza minimo. Al carrello scegli giorno e orario dal calendario dei prossimi 14 giorni (martedì chiuso, aperti 29 dicembre e 6 gennaio)."
     : "<b>Consegna a domicilio</b> · solo Gioia Tauro, minimo "+DELIVERY_MIN+" euro, consegna "+DELIVERY_FEE+" euro (trasporto 3,50 euro + packaging 1,50 euro). Al carrello scegli il giorno dal calendario dei prossimi 14 giorni e la fascia dalle 20:00 alle 22:40: massimo 2 consegne ogni 20 minuti, le fasce piene risultano occupate.";
   fetchCalendar(m,false);
   if(goMenu){
@@ -680,6 +681,7 @@ var MO_SHORT=["gen","feb","mar","apr","mag","giu","lug","ago","set","ott","nov",
 function dateObj(iso){return new Date(iso+"T12:00:00Z");}
 function fmtDate(iso){var d=dateObj(iso);return WD_FULL[d.getUTCDay()]+" "+d.getUTCDate()+" "+MO_FULL[d.getUTCMonth()];}
 function closedReason(iso){
+  if(iso==="2026-12-29"||iso==="2027-01-06")return "";
   var d=dateObj(iso), md=(d.getUTCMonth()+1)*100+d.getUTCDate();
   if(md===1224||md===1225||md===1231||md===101)return "Festività";
   if(d.getUTCDay()===2)return "Chiuso";
