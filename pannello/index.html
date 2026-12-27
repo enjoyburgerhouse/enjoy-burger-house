@@ -378,7 +378,7 @@ function renderTables(data){
   $("shifts").innerHTML=times.map(t=>`<button class="small shiftbtn ${shift===t?"on":""}" data-shift="${t}">${t==="all"?"Tutta la sera":extraTimes.includes(t)?t+" già prenotato":t}</button>`).join("");
   document.querySelectorAll("[data-shift]").forEach(b=>b.onclick=()=>{shift=b.dataset.shift;renderTables(tablesData)});
   const s=data.summary||{};
-  $("summary").textContent=`${data.weekend?"Sabato/domenica: turni 20:00 e 21:45 · ":""}${s.totalTables||21} tavoli · richieste da confermare ${s.requested||0} · confermate ${s.confirmed||0} · seduti ${s.seated||0}${extraTimes.length?" · incluse prenotazioni già prese fuori dai nuovi turni":""}`;
+  $("summary").textContent=`${data.weekend?`Turni ${(data.shiftTimes||[]).join(", ")} · `:""}${s.totalTables||21} tavoli · richieste da confermare ${s.requested||0} · confermate ${s.confirmed||0} · seduti ${s.seated||0}${extraTimes.length?" · incluse prenotazioni già prese fuori dai nuovi turni":""}`;
   $("count-tavoli").textContent=(s.requested||0)+(s.confirmed||0);
   let bookings=(data.bookings||[]).filter(b=>["REQUESTED","CONFIRMED"].includes(b.effectiveStatus));
   if(shift!=="all") bookings=bookings.filter(b=>b.time===shift);
