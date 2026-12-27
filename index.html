@@ -541,7 +541,7 @@ input[type="text"],input[type="tel"]{width:100%;min-height:52px;background:#100e
           <li><span>Martedì</span><b class="closed">Chiuso</b></li>
           <li><span>Mercoledì – Domenica</span><b>19:00 – 23:00</b></li>
         </ul>
-        <p class="holiday-note"><b>Festività:</b> 24–25 dicembre e 31 dicembre–1 gennaio chiusi · Negli altri giorni 19:00–23:00</p>
+        <p class="holiday-note"><b>Festività:</b> 24–25 dicembre e 31 dicembre–1 gennaio chiusi · <b>Aperti anche martedì 29 dicembre e Befana 6 gennaio</b> · Negli altri giorni 19:00–23:00</p>
         <div class="contact-lines">
           <div><small>Telefono e WhatsApp</small><a href="tel:+393465800126">346 580 0126</a></div>
           <div><small>Indirizzo</small><a href="https://www.google.com/maps/search/?api=1&amp;query=Enjoy+Burger+House+Via+Giuseppe+Lomoro+40+Gioia+Tauro" target="_blank" rel="noopener">Via Giuseppe Lomoro 40, 89013 Gioia Tauro (RC) — apri in Maps</a></div>
@@ -742,9 +742,11 @@ input[type="text"],input[type="tel"]{width:100%;min-height:52px;background:#100e
   function isoOf(d){return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());}
   function parseDay(s){var p=String(s||"").slice(0,10).split("-");return p.length===3?new Date(+p[0],+p[1]-1,+p[2],12):null;}
   function fmtDay(iso){var d=parseDay(iso);return d?d.toLocaleDateString("it-IT",{weekday:"long",day:"numeric",month:"long"}):iso;}
-  /* chiusure note del locale: martedì, 24–25 dic, 31 dic–1 gen */
+  /* chiusure: martedì, 24–25 dic, 31 dic–1 gen; aperti 29 dic 2026 e Befana 6 gen 2027 */
   function knownClosed(d){
     if(!d)return false;
+    var iso=isoOf(d);
+    if(iso==="2026-12-29"||iso==="2027-01-06")return false;
     if(d.getDay()===2)return true;
     var m=d.getMonth()+1,dd=d.getDate();
     return (m===12&&(dd===24||dd===25||dd===31))||(m===1&&dd===1);
