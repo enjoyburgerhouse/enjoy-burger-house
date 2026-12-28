@@ -72,6 +72,55 @@ dialog input,dialog select{width:100%}dialog .actions{display:flex;gap:10px;marg
 .phoneline{display:inline-flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:2px}
 .phoneline .tel{font-size:13px;font-weight:700;letter-spacing:.01em;color:var(--mut);text-decoration:none;padding:3px 7px;border:1px solid var(--line);border-radius:999px;background:transparent}
 .phoneline .wa{font-size:12px;font-weight:700;color:#7fd6a4;text-decoration:none;padding:3px 7px;border-radius:999px;background:transparent;border:1px solid rgba(31,170,85,.55)}
+
+/* Tavoli semplice stile prenotazione iPhone (mockup 35, senza marroncino) */
+.tabs{background:rgba(8,7,6,.72);border:1px solid rgba(255,255,255,.24);border-radius:999px;padding:3px;gap:0}
+.tab{background:transparent;border:0;border-radius:999px;color:#98989f;font-weight:500;padding:11px 10px}
+.tab.on{background:#f3eadf;border:0;color:#171310}
+.tab .count{background:rgba(0,0,0,.12);color:inherit}
+.tab:not(.on) .count{background:#2a251f;color:#98989f}
+#view-tavoli{max-width:760px;margin:0 auto}
+#view-tavoli .tavoli-head h2{font-size:52px;font-weight:200;letter-spacing:-.02em;margin:10px 0 0;line-height:1.05}
+#view-tavoli .tavoli-head p{color:#98989f;font-size:18px;font-weight:300;margin:2px 0 16px}
+#view-tavoli #shifts{gap:8px}
+#view-tavoli .shiftbtn{border-radius:999px;border:1px solid #4a4036;background:#1d1915;color:#98989f;font-weight:400;padding:10px 18px;font-size:16px}
+#view-tavoli .shiftbtn.on{background:#f3eadf;border-color:#f3eadf;color:#171310}
+#view-tavoli .groupbtn{border-radius:999px;border:1px solid rgba(255,255,255,.24);background:rgba(8,7,6,.72);color:#e07a2f;font-weight:500;font-size:16px;padding:12px;margin-top:14px}
+#view-tavoli .auto-note{color:#98989f;font-size:15px;font-weight:300;margin:14px 2px 4px}
+#view-tavoli #summary{color:#98989f;font-size:13px;font-weight:300;margin:4px 2px 0}
+#view-tavoli h2.zone{font-size:24px;font-weight:300;border:0;margin:24px 2px 10px;padding:0;color:#f3eadf}
+#view-tavoli .grid{grid-template-columns:1fr;gap:10px}
+#view-tavoli .tbl{background:#1d1915;border:1px solid #4a4036;border-radius:18px;padding:16px 18px;min-height:0;gap:0;box-shadow:none}
+#view-tavoli .tbl.req,#view-tavoli .tbl.conf,#view-tavoli .tbl.seated,#view-tavoli .tbl.mixed,#view-tavoli .tbl.free{background:#1d1915;border-color:#4a4036}
+#view-tavoli .tbl .top b{font-size:27px;font-weight:300;letter-spacing:-.01em}
+#view-tavoli .tbl .cap{color:#98989f;font-size:13px;font-weight:300}
+#view-tavoli .booking-row{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:transparent;border:0;border-radius:0;padding:4px 0 0;color:#f3eadf;cursor:pointer}
+#view-tavoli .booking-main{flex:1;min-width:0}
+#view-tavoli .booking-who{color:#c9beb0;font-size:16px;font-weight:300;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#view-tavoli .booking-status{font-size:13px;font-weight:400;margin-top:2px;color:#98989f}
+#view-tavoli .booking-status.req{color:#e07a2f}
+#view-tavoli .booking-time{font-size:27px;font-weight:200;line-height:1;text-align:right}
+#view-tavoli .chev{color:#98989f;font-size:20px;font-weight:300}
+#view-tavoli .arrived-btn{display:inline-flex;align-items:center;gap:7px;background:transparent;border:0;padding:6px 0 0;color:#98989f;font-size:15px;font-weight:400;cursor:pointer}
+#view-tavoli .arrived-btn .circle{width:26px;height:26px;border-radius:50%;border:2px solid #c9beb0;display:inline-flex;align-items:center;justify-content:center;color:#fff;font-size:16px;font-weight:700;flex:none}
+#view-tavoli .arrived-btn.on{color:#2ecc71}
+#view-tavoli .arrived-btn.on .circle{background:#22c55e;border-color:#22c55e}
+#view-tavoli .arrived-btn:disabled{opacity:.55}
+#view-tavoli .bookbtn{width:auto;margin:0;background:rgba(8,7,6,.72);border:1px solid rgba(255,255,255,.24);border-radius:999px;color:#e07a2f;font-weight:500;padding:10px 26px;font-size:16px}
+#view-tavoli .bookbtn-row{display:flex;justify-content:flex-end;margin-top:10px}
+#view-tavoli .free-line{display:flex;align-items:center;justify-content:space-between;gap:12px}
+#view-tavoli .empty{color:#98989f;font-size:16px;font-weight:300;margin-top:2px}
+#view-tavoli .details{margin-top:14px;padding-top:6px;border-top:1px solid #4a4036}
+#view-tavoli .details[hidden]{display:none}
+#view-tavoli .detail-line{padding:10px 0;border-bottom:1px solid #38302a}
+#view-tavoli .detail-line .k{color:#98989f;font-size:14px;font-weight:300}
+#view-tavoli .detail-line .v{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:19px;font-weight:300;margin-top:2px}
+#view-tavoli .detail-line .v a{color:#e07a2f;text-decoration:none;font-size:16px;white-space:nowrap}
+#view-tavoli .detail-actions{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap;align-items:center}
+#view-tavoli .detail-actions select{flex:1;min-width:140px;border-radius:999px;background:rgba(8,7,6,.72);border:1px solid rgba(255,255,255,.24);font-weight:300}
+#view-tavoli .detail-actions button{flex:1;border-radius:999px;background:rgba(8,7,6,.72);border:1px solid rgba(255,255,255,.24);color:#f3eadf;font-weight:400;padding:12px}
+#view-tavoli .detail-actions button.cancel{color:#ff8a80}
+#view-tavoli .detail-actions button:disabled{opacity:.45}
 </style>
 </head>
 <body>
@@ -105,15 +154,11 @@ dialog input,dialog select{width:100%}dialog .actions{display:flex;gap:10px;marg
 </header>
 <main>
   <section id="view-tavoli">
-    <h2 style="margin-top:4px">Turno</h2>
+    <div class="tavoli-head"><h2>Tavoli</h2><p id="tavoliDate"></p></div>
     <div class="row" id="shifts"></div>
+    <p class="auto-note">Conferma WhatsApp automatica · Tocca il tavolo per dettagli.</p>
     <button type="button" class="groupbtn" id="groupOpen">+ Tavolata (più tavoli uniti)</button>
     <p class="mut" id="summary"></p>
-    <h2>Tavoli</h2>
-    <div class="legend" aria-label="Legenda colori tavoli">
-      <span class="free">● LIBERO</span><span class="req">● DA CONFERMARE</span>
-      <span class="conf">● CONFERMATO</span><span class="seated">✓ SEDUTO</span>
-    </div>
     <div id="tables"></div>
   </section>
 
@@ -168,6 +213,7 @@ let token=sessionStorage.getItem("enjoyPanelToken")||"";
 let shift="all", tablesData=null, manualTable=null, tab=sessionStorage.getItem("enjoyPanelTab")==="asporto"?"asporto":"tavoli";
 let knownPaidRefs=null, audioCtx=null, alertTimer=null, soundReady=false;
 let groupSelected=new Set();
+let openDetails=new Set();
 function unlockSound(){
   try{
     audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();
@@ -242,7 +288,18 @@ async function api(path,opts={}){
 function customerName(c){return esc([c?.firstName,c?.lastName].filter(Boolean).join(" ")||c?.name||"Cliente")}
 function tableNameFromId(id){const m=/^(sala|saletta)-(\d+)$/.exec(String(id||""));if(!m)return "";return (m[1]==="saletta"?"Saletta ":"Tavolo ")+Number(m[2])}
 function tableLabel(x){return tableNameFromId(x?.id||x?.tableId)||x?.label||x?.tableLabel||"Senza numero di tavolo"}
-function arrivedCheck(b){return `<label class="arrived ${b.arrived?"on":""}" ${b.arrived?'aria-label="Seduto" title="Seduto"':""}><input type="checkbox" ${b.arrived?"checked":""} onchange="toggleArrived('${esc(b.reference)}',this.checked,this)">${b.arrived?"":" Arrivato"}</label>`}
+function arrivedCheck(b){return `<button type="button" class="arrived-btn ${b.arrived?"on":""}" aria-pressed="${b.arrived?"true":"false"}" onclick="event.stopPropagation();toggleArrived('${esc(b.reference)}',${b.arrived?"false":"true"},this)"><span class="circle">${b.arrived?"✓":""}</span>Arrivato</button>`}
+function toggleDetails(reference){
+  if(openDetails.has(reference))openDetails.delete(reference);else openDetails.add(reference);
+  const el=document.getElementById("detail-"+reference);
+  if(el)el.hidden=!openDetails.has(reference);
+}
+function detailPhone(c){
+  const p=String(c?.phone||"").replace(/[^\d+]/g,""); if(!p) return '<div class="detail-line"><div class="k">Telefono</div><div class="v"><span>—</span></div></div>';
+  const wa=p.replace("+","").startsWith("39")?p.replace("+",""):"39"+p.replace("+","");
+  return `<div class="detail-line"><div class="k">Telefono</div><div class="v"><span>${esc(c.phone)}</span><a href="tel:${esc(p)}">Chiama ›</a></div></div>
+  <div class="detail-line"><div class="k">WhatsApp</div><div class="v"><span>${esc(c.phone)}</span><a href="https://wa.me/${wa}" target="_blank" rel="noopener">Scrivi ›</a></div></div>`;
+}
 function phoneLinks(c){
   const p=String(c?.phone||"").replace(/[^\d+]/g,""); if(!p) return "";
   const wa=p.replace("+","").startsWith("39")?p.replace("+",""):"39"+p.replace("+","");
@@ -380,7 +437,8 @@ function renderTables(data){
   $("shifts").innerHTML=times.map(t=>`<button class="small shiftbtn ${shift===t?"on":""}" data-shift="${t}">${t==="all"?"Tutta la sera":extraTimes.includes(t)?t+" già prenotato":t}</button>`).join("");
   document.querySelectorAll("[data-shift]").forEach(b=>b.onclick=()=>{shift=b.dataset.shift;renderTables(tablesData)});
   const s=data.summary||{};
-  $("summary").textContent=`${data.weekend?`Turni ${(data.shiftTimes||[]).join(", ")} · `:""}${s.totalTables||22} tavoli · richieste da confermare ${s.requested||0} · confermate ${s.confirmed||0} · seduti ${s.seated||0}${extraTimes.length?" · incluse prenotazioni già prese fuori dai nuovi turni":""}`;
+  try{$("tavoliDate").textContent=new Intl.DateTimeFormat("it-IT",{weekday:"long",day:"numeric",month:"long",timeZone:"Europe/Rome"}).format(new Date(data.date+"T12:00:00"))}catch(e){$("tavoliDate").textContent=data.date||""}
+  $("summary").textContent=`${s.totalTables||22} tavoli · da confermare ${s.requested||0} · confermate ${s.confirmed||0} · seduti ${s.seated||0}${extraTimes.length?" · incluse prenotazioni già prese fuori dai nuovi turni":""}`;
   $("count-tavoli").textContent=(s.requested||0)+(s.confirmed||0);
   const tableCard=t=>{
     const all=(t.reservations||[]).filter(b=>["REQUESTED","CONFIRMED"].includes(b.effectiveStatus));
@@ -390,25 +448,40 @@ function renderTables(data){
       return Number.isFinite(bs)&&Number.isFinite(be)?hs<be&&bs<he:b.time===time;
     };
     const res=shift==="all"?all:all.filter(b=>overlapsShift(b,shift));
-    const hasReq=res.some(b=>b.effectiveStatus==="REQUESTED");
-    const hasConf=res.some(b=>b.effectiveStatus==="CONFIRMED");
-    const hasSeated=res.some(b=>b.arrived);
-    const state=!res.length?"free":hasSeated?"seated":hasConf?"conf":"req";
-    const stateLabel=!res.length?"LIBERO":hasSeated?"✓ SEDUTO":hasReq&&hasConf?"PRENOTATO":hasConf?"CONFERMATO":"DA CONFERMARE";
-    const rows=res.length?res.map(b=>{
+    const canBook=(data.shiftTimes||[]).some(time=>(shift==="all"||shift===time)&&tableFreeAt(t,data.date,time));
+    const bookBtn=canBook?`<button type="button" class="bookbtn" onclick="openManual('${t.id}','${shift==="all"?"":shift}')">+ Prenota</button>`:"";
+    if(!res.length){
+      return `<div class="tbl free"><div class="free-line"><div><div class="top"><b>${esc(tableLabel(t))}</b></div><div class="empty">Libero${t.manualOnly?" · solo manuale":""}</div></div>${bookBtn}</div></div>`;
+    }
+    const rows=res.map(b=>{
       const free=b.groupId?[]:freeCompatible(b);
-      return `<div class="who"><span class="badge ${b.arrived?"seated":b.effectiveStatus==="CONFIRMED"?"conf":"req"}">${b.arrived?"✓ ":""}${esc(b.time)}</span><span class="name">${customerName(b.customer)}</span><span>${b.groupId?"Tavolata · "+(b.groupPeople||b.people)+" pers. totali":b.people+" pers."}</span>${b.outsideCurrentShifts||extraTimes.includes(b.time)?'<span class="mut">già prenotato</span>':""}${phoneLinks(b.customer)}${b.notes?`<span class="mut">${esc(b.notes)}</span>`:""}${arrivedCheck(b)}
-      <span class="row" style="margin-top:8px">
-        ${b.effectiveStatus==="REQUESTED"&&!b.arrived?`<button class="small primary" onclick="act('confirm','${esc(b.reference)}')">Conferma</button>`:""}
-        ${b.groupId?(b.arrived?"":`<button class="small" onclick="if(confirm('Annullare tutta la tavolata? Si liberano tutti i tavoli.'))act('cancel','${esc(b.reference)}')">Annulla tavolata</button>`):`<button class="small" onclick="if(confirm('Annullare questa prenotazione?'))act('cancel','${esc(b.reference)}')">Annulla</button>
-        <select id="mv-${esc(b.reference)}">${free.map(x=>`<option value="${x.id}">${esc(tableLabel(x))}</option>`).join("")}</select>
-        <button class="small" ${free.length?"":"disabled"} onclick="moveTable('${esc(b.reference)}')">Sposta</button>`}
-      </span></div>`}).join(""):'<div class="empty">Libero</div>';
-    const capInfo=[t.manualOnly?"solo manuale":"",shift!=="all"?"turno "+esc(shift):""].filter(Boolean).join(" · ");
-    return `<div class="tbl ${state}"><div class="top"><b>${esc(tableLabel(t))}</b><span class="state">${stateLabel}</span></div>
-      ${capInfo?`<span class="cap">${capInfo}</span>`:""}
-      ${rows}
-      ${(data.shiftTimes||[]).some(time=>(shift==="all"||shift===time)&&tableFreeAt(t,data.date,time))?`<button type="button" class="bookbtn" onclick="openManual('${t.id}','${shift==="all"?"":shift}')">+ Prenota</button>`:""}</div>`;
+      const people=b.groupId?`Tavolata · ${b.groupPeople||b.people} persone totali`:`${b.people} persone`;
+      const status=b.arrived?'<div class="booking-status" style="color:#2ecc71">Arrivato / seduto</div>'
+        :b.effectiveStatus==="REQUESTED"?'<div class="booking-status req">Da confermare</div>':"";
+      const outside=b.outsideCurrentShifts||extraTimes.includes(b.time)?' · già prenotato':"";
+      return `<div>
+        <div class="booking-row" role="button" tabindex="0" aria-expanded="${openDetails.has(b.reference)?"true":"false"}" onclick="toggleDetails('${esc(b.reference)}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleDetails('${esc(b.reference)}')}">
+          <div class="booking-main">
+            <div class="top"><b>${esc(tableLabel(t))}</b></div>
+            <div class="booking-who">${customerName(b.customer)} · ${esc(people)}${outside}</div>
+            ${status}
+          </div>
+          <div><div class="booking-time">${esc(b.time)}</div>${arrivedCheck(b)}</div>
+          <span class="chev">›</span>
+        </div>
+        <div class="details" id="detail-${esc(b.reference)}" ${openDetails.has(b.reference)?"":"hidden"}>
+          ${detailPhone(b.customer)}
+          ${b.notes?`<div class="detail-line"><div class="k">Note</div><div class="v"><span>${esc(b.notes)}</span></div></div>`:""}
+          <div class="detail-actions">
+            ${b.groupId?(b.arrived?"":`<button type="button" class="cancel" onclick="if(confirm('Annullare tutta la tavolata? Si liberano tutti i tavoli.'))act('cancel','${esc(b.reference)}')">Annulla tavolata</button>`)
+            :`<select id="mv-${esc(b.reference)}" aria-label="Sposta su tavolo">${free.map(x=>`<option value="${x.id}">${esc(tableLabel(x))}</option>`).join("")}</select>
+              <button type="button" ${free.length?"":"disabled"} onclick="moveTable('${esc(b.reference)}')">Sposta tavolo</button>
+              <button type="button" class="cancel" onclick="if(confirm('Annullare questa prenotazione?'))act('cancel','${esc(b.reference)}')">Annulla</button>`}
+          </div>
+        </div>
+      </div>`;
+    }).join("");
+    return `<div class="tbl">${rows}${bookBtn?`<div class="bookbtn-row">${bookBtn}</div>`:""}</div>`;
   };
   $("tables").innerHTML=["Sala","Saletta"].map(zone=>{
     const zoneTables=(data.tables||[]).filter(t=>t.zoneLabel===zone);
