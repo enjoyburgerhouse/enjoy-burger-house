@@ -180,6 +180,20 @@ header{padding:calc(22px + env(safe-area-inset-top)) 20px 0}
 main{padding-top:30px}
 #view-tavoli .tavoli-head h2{margin-top:6px}
 @media(max-width:620px){main{padding:30px 16px 34px}.tabs{margin-top:30px;gap:20px}.tab{font-size:30px;padding-left:14px;padding-right:14px}}
+
+/* Notifiche ON/OFF + Conferma da confermare */
+.notify-bar{max-width:760px;margin:14px auto 0;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.notify-label{font-size:17px;font-weight:500;color:#fff}
+.notify-hint{color:#98989f;font-size:13px;font-weight:300;margin-top:2px}
+.notify-toggle{display:inline-flex;align-items:center;gap:10px;background:transparent;border:0;padding:4px;color:#98989f;font-family:-apple-system,system-ui,sans-serif;font-size:15px;font-weight:600;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.notify-toggle .track{position:relative;width:52px;height:32px;border-radius:999px;background:#3a3a3c;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08);flex:none;transition:background .2s ease}
+.notify-toggle .knob{position:absolute;top:2px;left:2px;width:28px;height:28px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.35);transform:translateX(0);transition:transform .2s ease}
+.notify-toggle.on{color:#2ecc71}
+.notify-toggle.on .track{background:#22c55e}
+.notify-toggle.on .knob{transform:translateX(20px)}
+#view-tavoli .confirm-btn{margin-top:10px;background:rgba(8,7,6,.72);border:1px solid #e07a2f;border-radius:999px;color:#e07a2f;font-weight:600;padding:9px 26px;font-size:16px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#view-tavoli .confirm-btn:disabled{opacity:.5}
+#view-tavoli .detail-actions button.confirm{color:#e07a2f;border-color:rgba(224,122,47,.65)}
 </style>
 </head>
 <body>
@@ -204,6 +218,10 @@ main{padding-top:30px}
     <button class="tab on" id="tab-tavoli" type="button">Tavoli<span class="count" id="count-tavoli">0</span></button>
     <button class="tab" id="tab-asporto" type="button">Asporto<span class="count" id="count-asporto">0</span></button>
   </nav>
+  <div class="notify-bar">
+    <div><div class="notify-label">Notifiche</div><div class="notify-hint" id="notifyHint" hidden>Tocca una volta per attivare il suono</div></div>
+    <button id="notifyToggle" class="notify-toggle on" type="button" role="switch" aria-checked="true" aria-label="Notifiche"><span id="notifyState">ON</span><span class="track"><span class="knob"></span></span></button>
+  </div>
   <div id="orderAlert" hidden role="alert">Nuovo ordine pagato — tocca per aprire Asporto</div>
   <p class="err" id="err"></p>
 </header>
@@ -310,8 +328,18 @@ let token=panelStorage.get();
 if(token)panelStorage.set(token);
 let shift="all", tablesData=null, manualTable=null, tab=safeStore.get("sessionStorage","enjoyPanelTab")==="asporto"?"asporto":"tavoli";
 let knownPaidRefs=null, audioCtx=null, alertTimer=null;
-// Suoneria sempre attiva, senza campanella: l'audio si sblocca da solo
-// al primo tocco qualsiasi sul pannello (limite di iPhone/Safari).
+// Notifiche ON/OFF (scelta salvata sul telefono). Default ON: il suono
+// iPhone si sblocca al primo tocco; accendendo da OFF suona di prova.
+let notificationsOn=safeStore.get("localStorage","enjoyPanelNotifications")!=="off";
+let audioUnlocked=false;
+const knownRequestedByDate=new Map();
+function updateNotifyUI(){
+  const t=document.getElementById("notifyToggle");if(!t)return;
+  t.classList.toggle("on",notificationsOn);
+  t.setAttribute("aria-checked",notificationsOn?"true":"false");
+  document.getElementById("notifyState").textContent=notificationsOn?"ON":"OFF";
+  document.getElementById("notifyHint").hidden=!(notificationsOn&&!audioUnlocked);
+}
 let groupSelected=new Set();
 let openDetails=new Set();
 let loadInFlight=false,lastLoadAt=0,loadPromise=null,loadPromiseDate="";
@@ -329,7 +357,8 @@ function showCached(date){
 function ensureAudio(){
   try{
     audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();
-    if(audioCtx.state==="suspended")audioCtx.resume().catch(()=>{});
+    if(audioCtx.state==="running"&&!audioUnlocked){audioUnlocked=true;updateNotifyUI()}
+    if(audioCtx.state==="suspended")audioCtx.resume().then(()=>{audioUnlocked=audioCtx.state==="running";updateNotifyUI()}).catch(()=>{});
     return true;
   }catch(e){return false}
 }
@@ -347,7 +376,7 @@ function beep(start,freq=880){
   o.connect(g).connect(audioCtx.destination);o.start(start);o.stop(start+.35);
 }
 async function playOrderSound(){
-  if(!ensureAudio())return;
+  if(!notificationsOn||!ensureAudio())return;
   if(audioCtx.state==="suspended"){try{await audioCtx.resume()}catch(e){}}
   if(audioCtx.state!=="running")return;
   const t=audioCtx.currentTime+.05;
@@ -356,18 +385,33 @@ async function playOrderSound(){
 function clearOrderAlert(){
   document.getElementById("orderAlert").hidden=true;
   document.getElementById("tab-asporto").classList.remove("new-order");
+  document.getElementById("tab-tavoli").classList.remove("new-order");
   if(alertTimer){clearInterval(alertTimer);alertTimer=null}
 }
-function raiseOrderAlert(count){
+function raiseAlert(message,target){
   const box=document.getElementById("orderAlert");
-  box.textContent=`${count>1?count+" nuovi ordini pagati":"Nuovo ordine pagato"} — tocca per aprire Asporto`;
+  box.textContent=message;
+  box.dataset.target=target;
   box.hidden=false;
-  document.getElementById("tab-asporto").classList.add("new-order");
+  document.getElementById("tab-"+target).classList.add("new-order");
+  if(!notificationsOn)return;
   playOrderSound();
   if(navigator.vibrate)navigator.vibrate([250,120,250,120,400]);
   if(alertTimer)clearInterval(alertTimer);
   let repeats=0;
-  alertTimer=setInterval(()=>{repeats++;if(repeats>=4){clearInterval(alertTimer);alertTimer=null;return}playOrderSound()},6000);
+  alertTimer=setInterval(()=>{repeats++;if(repeats>=4||!notificationsOn){clearInterval(alertTimer);alertTimer=null;return}playOrderSound()},6000);
+}
+function raiseOrderAlert(count){
+  raiseAlert(`${count>1?count+" nuovi ordini pagati":"Nuovo ordine pagato"} — tocca per aprire Asporto`,"asporto");
+}
+function checkNewRequestedBookings(data){
+  const date=data?.date;if(!date)return;
+  const refs=new Set((data.bookings||[]).filter(b=>b.effectiveStatus==="REQUESTED").map(b=>b.reference).filter(Boolean));
+  if(!knownRequestedByDate.has(date)){knownRequestedByDate.set(date,refs);return}
+  const known=knownRequestedByDate.get(date);
+  const fresh=[...refs].filter(r=>!known.has(r));
+  knownRequestedByDate.set(date,new Set([...known,...refs]));
+  if(fresh.length)raiseAlert(`${fresh.length>1?fresh.length+" nuove prenotazioni da confermare":"Nuova prenotazione da confermare"} — tocca per vedere`,"tavoli");
 }
 function orderServiceDate(o){
   return o.serviceDate||o.deliverySlot?.date||o.pickupSlot?.date||"";
@@ -387,7 +431,7 @@ function showTab(next){
   $("view-asporto").hidden=tab!=="asporto";
   $("tab-tavoli").classList.toggle("on",tab==="tavoli");
   $("tab-asporto").classList.toggle("on",tab==="asporto");
-  if(tab==="asporto")clearOrderAlert();
+  if(tab===($("orderAlert").dataset.target||"asporto"))clearOrderAlert();
 }
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -395,7 +439,7 @@ const eur=c=>(c/100).toLocaleString("it-IT",{style:"currency",currency:"EUR"});
 const todayRome=()=>new Intl.DateTimeFormat("en-CA",{timeZone:"Europe/Rome"}).format(new Date());
 $("date").value=todayRome();
 let toastTimer=null;
-function showToast(message,error=false){const t=$("toast");if(!t)return;t.textContent=message;t.className=error?"show error":"show";if(toastTimer)clearTimeout(toastTimer);toastTimer=setTimeout(()=>{t.className=""},3600)}
+function showToast(message,error=false,ms=3600){const t=$("toast");if(!t)return;t.textContent=message;t.className=error?"show error":"show";if(toastTimer)clearTimeout(toastTimer);toastTimer=setTimeout(()=>{t.className=""},ms)}
 
 async function api(path,opts={}){
   const r=await fetch(API+path,{...opts,headers:{"Content-Type":"application/json","X-Admin-Token":token,...(opts.headers||{})}});
@@ -599,7 +643,7 @@ function renderTables(data){
   }else $("shifts").innerHTML="";
   const s=data.summary||{};
   try{$("tavoliDate").textContent=new Intl.DateTimeFormat("it-IT",{weekday:"long",day:"numeric",month:"long",year:"numeric",timeZone:"Europe/Rome"}).format(new Date(data.date+"T12:00:00"))}catch(e){$("tavoliDate").textContent=data.date||""}
-  $("summary").textContent=`${s.totalTables||22} tavoli · da confermare ${s.requested||0} · confermate ${s.confirmed||0} · seduti ${s.seated||0}${extraTimes.length?" · incluse prenotazioni già prese fuori dai nuovi turni":""}`;
+  $("summary").textContent=`${s.totalTables||22} tavoli · da confermare ${s.requested||0} · seduti ${s.seated||0}${extraTimes.length?" · incluse prenotazioni già prese fuori dai nuovi turni":""}`;
   $("count-tavoli").textContent=(s.requested||0)+(s.confirmed||0);
   const tableCard=t=>{
     const all=(t.reservations||[]).filter(b=>["REQUESTED","CONFIRMED"].includes(b.effectiveStatus));
@@ -626,6 +670,9 @@ function renderTables(data){
       const free=b.groupId?[]:freeCompatible(b);
       const people=`x${b.groupId?(b.groupPeople||b.people):b.people}`;
       const status=!b.arrived&&b.effectiveStatus==="REQUESTED"?'<div class="booking-status req">Da confermare</div>':"";
+      const confirmBtn=!b.arrived&&b.effectiveStatus==="REQUESTED"
+        ?`<button type="button" class="confirm-btn" data-action="confirm" data-reference="${esc(b.reference)}">Conferma</button>`:"";
+      const waStatus=b.whatsappTableConfirmation?.status||"";
       const outside=b.outsideCurrentShifts||extraTimes.includes(b.time)?' · già prenotato':"";
       return `<div>
         <div class="booking-row">
@@ -633,13 +680,17 @@ function renderTables(data){
             <div class="top"><b>${esc(tableLabel(t))}</b></div>
             <div class="booking-who"><span class="booking-surname">${customerSurname(b.customer)}</span> · ${esc(people)} · ${esc(b.time)}${outside}</div>
             ${status}
+            ${confirmBtn}
           </div>
           <div class="booking-side">${arrivedCheck(b)}<button type="button" class="info-btn" data-action="info" data-reference="${esc(b.reference)}" aria-expanded="${openDetails.has(b.reference)?"true":"false"}">Info</button></div>
         </div>
         <div class="details" id="detail-${esc(b.reference)}" ${openDetails.has(b.reference)?"":"hidden"}>
           ${detailPhone(b.customer)}
+          ${waStatus?`<div class="detail-line"><div class="k">WhatsApp di conferma</div><div class="v"><span>${waStatus==="sent"?"Inviato al cliente":waStatus==="skipped_no_phone"?"Telefono mancante":"Non inviato"}</span></div></div>`:""}
           ${b.notes?`<div class="detail-line"><div class="k">Note</div><div class="v"><span>${esc(b.notes)}</span></div></div>`:""}
           <div class="detail-actions">
+            ${!b.arrived&&b.effectiveStatus==="REQUESTED"?`<button type="button" class="confirm" data-action="confirm" data-reference="${esc(b.reference)}">Conferma</button>`
+              :b.effectiveStatus==="CONFIRMED"&&waStatus&&waStatus!=="sent"&&b.customer?.phone?`<button type="button" class="confirm" data-action="confirm" data-reference="${esc(b.reference)}">Invia conferma WhatsApp</button>`:""}
             ${b.groupId?(b.arrived?"":`<button type="button" class="cancel" data-action="cancel" data-group="true" data-reference="${esc(b.reference)}">Annulla tavolata</button>`)
             :`<select data-move-select="${esc(b.reference)}" aria-label="Sposta su tavolo" ${free.length?"":"disabled"}>${free.length?free.map(x=>`<option value="${esc(x.id)}">${esc(tableLabel(x))}</option>`).join(""):'<option value="">Nessun tavolo libero</option>'}</select>
               <button type="button" data-action="move" data-reference="${esc(b.reference)}" ${free.length?"":"disabled"}>Sposta tavolo</button>
@@ -673,7 +724,7 @@ async function loadNow(force=false,skipTables=false){
   showCached(selectedDate);
   let firstError=null,anySuccess=false,authError=null;
   const tablesPromise=skipTables?Promise.resolve():api("admin-tables?date="+encodeURIComponent(selectedDate))
-    .then(tables=>{if(seq!==loadSeq)return;anySuccess=true;writeCache("tables",selectedDate,tables);renderTables(tables)})
+    .then(tables=>{if(seq!==loadSeq)return;anySuccess=true;writeCache("tables",selectedDate,tables);checkNewRequestedBookings(tables);renderTables(tables)})
     .catch(e=>{firstError=firstError||e;if(/401|non valido|autorizzato/i.test(e.message))authError=e});
   const ordersPromise=(tab==="tavoli"&&!skipTables?tablesPromise.then(()=>new Promise(r=>setTimeout(r,250))):Promise.resolve()).then(()=>api("admin-orders?date="+encodeURIComponent(selectedDate)))
     .then(orders=>{if(seq!==loadSeq)return;anySuccess=true;writeCache("orders",selectedDate,orders);if(selectedDate===today)checkNewPaidOrders(orders);renderOrders(orders)})
@@ -705,12 +756,18 @@ async function loadNow(force=false,skipTables=false){
 function applyTablesOverview(data){if(data&&data.tables){writeCache("tables",data.date||$("date").value,data);renderTables(data);return true}return false}
 async function act(action,reference,button=null){
   const oldText=button?.textContent;
-  if(button){button.disabled=true;button.textContent=action==="cancel"?"Annullo…":"Attendi…"}
+  if(button){button.disabled=true;button.textContent=action==="cancel"?"Annullo…":action==="confirm"?"Confermo…":"Attendi…"}
   try{
     const data=await api("admin-table-"+action,{method:"POST",body:JSON.stringify({reference})});
     openDetails.delete(reference);
     if(!applyTablesOverview(data))await load(true);
     if(action==="cancel")showToast("Prenotazione annullata.");
+    if(action==="confirm"){
+      const wa=data.whatsappConfirmation?.status;
+      if(wa==="sent")showToast("Confermato. WhatsApp di conferma inviato al cliente.",false,6000);
+      else if(wa==="skipped_no_phone")showToast("Confermato nel pannello. Manca il telefono: nessun WhatsApp.",false,6000);
+      else showToast("Confermato nel pannello. WhatsApp automatico non ancora attivo: rispondi tu al cliente su WhatsApp.",false,7000);
+    }
   }catch(e){
     $("err").textContent=e.message;showToast(e.message,true);
     if(button){button.disabled=false;button.textContent=oldText;button.classList.remove("armed");delete button.dataset.armed}
@@ -747,7 +804,7 @@ function showAccess(message=""){
 function showApp(initialTables=null){
   if(!token){showAccess();return}
   $("access").hidden=true;$("app").hidden=false;
-  if(initialTables){writeCache("tables",initialTables.date||$("date").value,initialTables);renderTables(initialTables);load(true,true)}
+  if(initialTables){writeCache("tables",initialTables.date||$("date").value,initialTables);checkNewRequestedBookings(initialTables);renderTables(initialTables);load(true,true)}
   else load(true);
 }
 async function firstAccess(){
@@ -770,6 +827,7 @@ $("tables").addEventListener("click",event=>{
   const reference=button.dataset.reference;
   if(button.dataset.action==="info"){event.preventDefault();toggleDetails(reference,button);return}
   if(button.dataset.action==="move"){event.preventDefault();moveTable(reference,button);return}
+  if(button.dataset.action==="confirm"){event.preventDefault();act("confirm",reference,button);return}
   if(button.dataset.action==="cancel"){
     event.preventDefault();
     if(button.dataset.armed!=="true"){
@@ -794,7 +852,21 @@ $("groupSave").onclick=saveGroup;
 $("groupShift").onchange=renderGroupTables;
 $("groupPeople").oninput=renderGroupTables;
 $("refresh").onclick=()=>load(true);
-$("orderAlert").onclick=()=>showTab("asporto");
+$("orderAlert").onclick=()=>showTab($("orderAlert").dataset.target||"asporto");
+$("notifyToggle").onclick=async()=>{
+  notificationsOn=!notificationsOn;
+  safeStore.set("localStorage","enjoyPanelNotifications",notificationsOn?"on":"off");
+  updateNotifyUI();
+  if(notificationsOn){
+    ensureAudio();
+    await playOrderSound();
+    showToast("Notifiche attive: suonerà per nuovi ordini pagati e prenotazioni da confermare.",false,6000);
+  }else{
+    if(alertTimer){clearInterval(alertTimer);alertTimer=null}
+    showToast("Notifiche spente: niente suono.");
+  }
+};
+updateNotifyUI();
 function updateShiftVisibility(){
   const dow=new Date(($("date").value||"")+"T12:00:00Z").getUTCDay();
   const weekend=dow===0||dow===6;
