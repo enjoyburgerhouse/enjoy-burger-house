@@ -242,7 +242,7 @@ async function api(path,opts={}){
 function customerName(c){return esc([c?.firstName,c?.lastName].filter(Boolean).join(" ")||c?.name||"Cliente")}
 function tableNameFromId(id){const m=/^(sala|saletta)-(\d+)$/.exec(String(id||""));if(!m)return "";return (m[1]==="saletta"?"Saletta ":"Tavolo ")+Number(m[2])}
 function tableLabel(x){return tableNameFromId(x?.id||x?.tableId)||x?.label||x?.tableLabel||"Senza numero di tavolo"}
-function arrivedCheck(b){return `<label class="arrived ${b.arrived?"on":""}" ${b.arrived?'aria-label="Seduto" title="Seduto"':""}><input type="checkbox" ${b.arrived?"checked":""} onchange="toggleArrived('${esc(b.reference)}',this.checked,this)">${b.arrived?"":" Arrivato / seduto"}</label>`}
+function arrivedCheck(b){return `<label class="arrived ${b.arrived?"on":""}" ${b.arrived?'aria-label="Seduto" title="Seduto"':""}><input type="checkbox" ${b.arrived?"checked":""} onchange="toggleArrived('${esc(b.reference)}',this.checked,this)">${b.arrived?"":" Arrivato"}</label>`}
 function phoneLinks(c){
   const p=String(c?.phone||"").replace(/[^\d+]/g,""); if(!p) return "";
   const wa=p.replace("+","").startsWith("39")?p.replace("+",""):"39"+p.replace("+","");
@@ -400,7 +400,7 @@ function renderTables(data){
       return `<div class="who"><span class="badge ${b.arrived?"seated":b.effectiveStatus==="CONFIRMED"?"conf":"req"}">${b.arrived?"✓ ":""}${esc(b.time)}</span><span class="name">${customerName(b.customer)}</span><span>${b.groupId?"Tavolata · "+(b.groupPeople||b.people)+" pers. totali":b.people+" pers."}</span>${b.outsideCurrentShifts||extraTimes.includes(b.time)?'<span class="mut">già prenotato</span>':""}${phoneLinks(b.customer)}${b.notes?`<span class="mut">${esc(b.notes)}</span>`:""}${arrivedCheck(b)}
       <span class="row" style="margin-top:8px">
         ${b.effectiveStatus==="REQUESTED"&&!b.arrived?`<button class="small primary" onclick="act('confirm','${esc(b.reference)}')">Conferma</button>`:""}
-        ${b.groupId?`<button class="small" onclick="if(confirm('Annullare tutta la tavolata? Si liberano tutti i tavoli.'))act('cancel','${esc(b.reference)}')">Annulla tavolata</button>`:`<button class="small" onclick="if(confirm('Annullare questa prenotazione?'))act('cancel','${esc(b.reference)}')">Annulla</button>
+        ${b.groupId?(b.arrived?"":`<button class="small" onclick="if(confirm('Annullare tutta la tavolata? Si liberano tutti i tavoli.'))act('cancel','${esc(b.reference)}')">Annulla tavolata</button>`):`<button class="small" onclick="if(confirm('Annullare questa prenotazione?'))act('cancel','${esc(b.reference)}')">Annulla</button>
         <select id="mv-${esc(b.reference)}">${free.map(x=>`<option value="${x.id}">${esc(tableLabel(x))}</option>`).join("")}</select>
         <button class="small" ${free.length?"":"disabled"} onclick="moveTable('${esc(b.reference)}')">Sposta</button>`}
       </span></div>`}).join(""):'<div class="empty">Libero</div>';
