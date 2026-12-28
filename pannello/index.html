@@ -6,6 +6,14 @@
 <meta name="robots" content="noindex,nofollow,noarchive">
 <meta name="referrer" content="no-referrer">
 <title>Gestione Enjoy</title>
+<meta name="theme-color" content="#000000">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Gestione Enjoy">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
 <link rel="preconnect" href="https://enjoy-payments.netlify.app" crossorigin>
 <style>
 :root{color-scheme:dark;--bg:#000;--card:#1c1a17;--line:#3a352c;--txt:#f5efe4;--mut:#b8ad99;--gold:#d8b978;--orange:#e07a2f;--orange-soft:rgba(224,122,47,.28);--orange-mid:rgba(224,122,47,.55)}
@@ -888,6 +896,16 @@ document.addEventListener("visibilitychange",()=>{if(!document.hidden&&!$("app")
   }
   showApp();
 })();
+</script>
+
+<script>
+/* App a schermo intero: registra il service worker (solo su https).
+   In anteprima/prova non fa nulla e non blocca il pannello. */
+if("serviceWorker" in navigator && location.protocol==="https:"){
+  window.addEventListener("load",()=>{
+    navigator.serviceWorker.register("sw.js",{scope:"./"}).catch(()=>{});
+  });
+}
 </script>
 </body>
 </html>
