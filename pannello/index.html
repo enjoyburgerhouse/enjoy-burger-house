@@ -6,6 +6,7 @@
 <meta name="robots" content="noindex,nofollow,noarchive">
 <meta name="referrer" content="no-referrer">
 <title>Gestione Enjoy</title>
+<link rel="preconnect" href="https://enjoy-payments.netlify.app" crossorigin>
 <style>
 :root{--bg:#111;--card:#1c1a17;--line:#3a352c;--txt:#f5efe4;--mut:#b8ad99;--gold:#d8b978;--orange:#e07a2f;--orange-soft:rgba(224,122,47,.28);--orange-mid:rgba(224,122,47,.55)}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--txt);font-family:-apple-system,system-ui,Segoe UI,Roboto,sans-serif}
@@ -39,8 +40,7 @@ button.small{padding:7px 10px;font-size:14px}button:disabled{opacity:.5}
 .booking{border-left:8px solid}.booking.req{border-left-color:rgba(224,122,47,.75);background:rgba(224,122,47,.12)}
 .booking.conf{border-left-color:var(--orange);background:rgba(224,122,47,.22)}.booking.seated{border-left-color:#5a5a5a;background:#212121}
 .booking .table-name{font-size:21px}.err{color:#ff9c9c;min-height:20px}
-a{color:var(--gold)}#login{max-width:380px;margin:12vh auto;padding:20px}
-#login input{width:100%;margin:12px 0}#login button{width:100%}
+a{color:var(--gold)}
 #shifts{display:flex;gap:8px;flex-wrap:wrap}.shiftbtn{padding:12px 16px;font-size:17px;font-weight:800;background:#0d0c0a}.shiftbtn.on{background:var(--orange);border-color:var(--orange);color:#fff}
 .tabs{display:flex;gap:8px;margin-top:12px}
 .tab{flex:1;padding:13px 10px;font-size:17px;font-weight:700;border-radius:12px}
@@ -58,7 +58,8 @@ dialog input,dialog select{width:100%}dialog .actions{display:flex;gap:10px;marg
 @keyframes orderFlash{50%{background:#fff;color:#8a430d;border-color:var(--orange)}}
 .tab.new-order{animation:orderFlash .7s steps(2,start) infinite;border-color:#fff}
 .tab.new-order .count{background:#fff;color:#8a430d}
-#soundBtn.on{background:var(--orange);border-color:var(--orange);color:#fff}
+#soundBtn{width:42px;height:42px;padding:0;border-radius:999px;background:transparent;border-color:rgba(255,255,255,.24);font-size:20px;line-height:1;display:inline-flex;align-items:center;justify-content:center;flex:none;opacity:.55;filter:grayscale(1)}
+#soundBtn.on{background:var(--orange);border-color:var(--orange);color:#fff;opacity:1;filter:none}
 .groupbtn{width:100%;margin-top:12px;padding:15px;font-size:18px;font-weight:900;background:transparent;border:2px solid var(--orange);color:#ffb877;border-radius:14px}
 .badge.group{background:#fff;color:#8a430d;border:2px solid var(--orange)}
 #groupTables{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px;max-height:46vh;overflow:auto}
@@ -83,10 +84,10 @@ dialog input,dialog select{width:100%}dialog .actions{display:flex;gap:10px;marg
 #view-tavoli .tavoli-head h2{font-size:52px;font-weight:200;letter-spacing:-.02em;margin:10px 0 0;line-height:1.05}
 #view-tavoli .tavoli-head p{color:#98989f;font-size:18px;font-weight:300;margin:2px 0 16px}
 #view-tavoli #shifts{gap:8px}
+#view-tavoli #shifts[hidden]{display:none}
 #view-tavoli .shiftbtn{border-radius:999px;border:1px solid #4a4036;background:#1d1915;color:#98989f;font-weight:400;padding:10px 18px;font-size:16px}
 #view-tavoli .shiftbtn.on{background:#f3eadf;border-color:#f3eadf;color:#171310}
 #view-tavoli .groupbtn{border-radius:999px;border:1px solid rgba(255,255,255,.24);background:rgba(8,7,6,.72);color:#e07a2f;font-weight:500;font-size:16px;padding:12px;margin-top:14px}
-#view-tavoli .auto-note{color:#98989f;font-size:15px;font-weight:300;margin:14px 2px 4px}
 #view-tavoli #summary{color:#98989f;font-size:13px;font-weight:300;margin:4px 2px 0}
 #view-tavoli h2.zone{font-size:24px;font-weight:300;border:0;margin:24px 2px 10px;padding:0;color:#f3eadf}
 #view-tavoli .grid{grid-template-columns:1fr;gap:10px}
@@ -101,11 +102,14 @@ dialog input,dialog select{width:100%}dialog .actions{display:flex;gap:10px;marg
 #view-tavoli .booking-status.req{color:#e07a2f}
 #view-tavoli .booking-time{font-size:27px;font-weight:200;line-height:1;text-align:right}
 #view-tavoli .chev{color:#98989f;font-size:20px;font-weight:300}
-#view-tavoli .arrived-btn{display:inline-flex;align-items:center;gap:7px;background:transparent;border:0;padding:6px 0 0;color:#98989f;font-size:15px;font-weight:400;cursor:pointer}
-#view-tavoli .arrived-btn .circle{width:26px;height:26px;border-radius:50%;border:2px solid #c9beb0;display:inline-flex;align-items:center;justify-content:center;color:#fff;font-size:16px;font-weight:700;flex:none}
-#view-tavoli .arrived-btn.on{color:#2ecc71}
-#view-tavoli .arrived-btn.on .circle{background:#22c55e;border-color:#22c55e}
-#view-tavoli .arrived-btn:disabled{opacity:.55}
+#view-tavoli .arrived-switch{display:inline-flex;align-items:center;gap:8px;background:transparent;border:0;padding:7px 0 0;color:#98989f;font-size:15px;font-weight:400;cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+#view-tavoli .arrived-switch .track{position:relative;width:52px;height:32px;border-radius:999px;background:#3a3a3c;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08);flex:none;transition:background .2s ease}
+#view-tavoli .arrived-switch .knob{position:absolute;top:2px;left:2px;width:28px;height:28px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.35);transform:translateX(0);transition:transform .2s ease;will-change:transform}
+#view-tavoli .arrived-switch.on{color:#2ecc71}
+#view-tavoli .arrived-switch.on .track{background:#22c55e}
+#view-tavoli .arrived-switch.on .knob{transform:translateX(20px)}
+#view-tavoli .arrived-switch.dragging .track,#view-tavoli .arrived-switch.dragging .knob{transition:none}
+#view-tavoli .arrived-switch:disabled{opacity:.55}
 #view-tavoli .bookbtn{width:auto;margin:0;background:rgba(8,7,6,.72);border:1px solid rgba(255,255,255,.24);border-radius:999px;color:#e07a2f;font-weight:500;padding:10px 26px;font-size:16px}
 #view-tavoli .bookbtn-row{display:flex;justify-content:flex-end;margin-top:10px}
 #view-tavoli .free-line{display:flex;align-items:center;justify-content:space-between;gap:12px}
@@ -121,44 +125,62 @@ dialog input,dialog select{width:100%}dialog .actions{display:flex;gap:10px;marg
 #view-tavoli .detail-actions button{flex:1;border-radius:999px;background:rgba(8,7,6,.72);border:1px solid rgba(255,255,255,.24);color:#f3eadf;font-weight:400;padding:12px}
 #view-tavoli .detail-actions button.cancel{color:#ff8a80}
 #view-tavoli .detail-actions button:disabled{opacity:.45}
+#view-tavoli h2.zone{font-size:28px;font-weight:600;margin:28px 2px 4px}
+#view-tavoli .grid{gap:0}
+#view-tavoli .tbl,#view-tavoli .tbl.req,#view-tavoli .tbl.conf,#view-tavoli .tbl.seated,#view-tavoli .tbl.mixed,#view-tavoli .tbl.free{background:transparent;border:0;border-bottom:1px solid #2c2c2e;border-radius:0;padding:0}
+#view-tavoli .booking-row{align-items:center;padding:18px 2px;cursor:default}
+#view-tavoli .tbl .top b{font-size:52px;font-weight:200;line-height:1;letter-spacing:-.03em}
+#view-tavoli .booking-who{font-size:17px;color:#98989f;margin-top:5px}
+#view-tavoli .booking-side{display:flex;flex-direction:column;align-items:flex-end;gap:8px;flex:none}
+#view-tavoli .arrived-switch{padding:0}
+#view-tavoli .info-btn{background:transparent;border:0;color:#e07a2f;font-size:15px;font-weight:400;padding:2px 4px;cursor:pointer}
+#view-tavoli .free-line{padding:18px 2px}
+#view-tavoli .empty{font-size:17px;margin-top:5px}
+#view-tavoli .details{margin:0 2px 18px;padding-top:2px;border-top:1px solid #2c2c2e}
+#view-tavoli .bookbtn-row{padding:0 2px 16px}
+#view-tavoli .tavoli-head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
+#view-tavoli .tavoli-head>div{min-width:0}
+#view-tavoli .tavoli-head .groupbtn{width:auto;flex:none;margin:0 0 16px;padding:15px 30px;font-size:22px;font-weight:600;white-space:nowrap}
+#toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);z-index:50;max-width:min(92vw,520px);padding:14px 18px;border-radius:999px;background:#f3eadf;color:#171310;font-size:16px;font-weight:600;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.45);opacity:0;pointer-events:none;transition:opacity .2s ease,transform .2s ease}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+#toast.error{background:#3a1714;color:#ffb4ab;border:1px solid rgba(255,138,128,.55)}
+#view-tavoli .detail-actions button.armed{background:#e07a2f;border-color:#e07a2f;color:#fff;font-weight:700}
+#view-tavoli #tables{border-top:1px solid #2c2c2e;margin-top:6px}
+#access{max-width:420px;margin:18vh auto 0;padding:24px}
+#access h2{font-size:44px;font-weight:200;margin:0 0 6px}
+#access p{color:#98989f;font-weight:300;line-height:1.45}
+#access input{width:100%;border-radius:999px;background:#1d1915;border:1px solid #4a4036;padding:15px 18px;margin:14px 0 10px}
+#access button{width:100%;border-radius:999px;background:rgba(8,7,6,.72);border:1px solid rgba(255,255,255,.24);color:#e07a2f;padding:15px;font-weight:500}
 </style>
 </head>
 <body>
-<div id="login">
-  <h1>Gestione Enjoy</h1>
-  <p class="mut">Pagina privata. Inserisci la password del pannello.</p>
-  <input id="pw" type="password" autocomplete="current-password" placeholder="Password" autofocus>
-  <button class="primary" id="enter">Entra</button>
-  <p class="err" id="loginErr"></p>
-</div>
-
+<section id="access" hidden>
+  <p>Primo accesso su questo telefono. Dopo questa volta il pannello si apre direttamente, senza password.</p>
+  <input id="accessPassword" type="password" autocomplete="current-password" placeholder="Password pannello">
+  <button id="accessBtn" type="button">Entra</button>
+  <p class="err" id="accessErr"></p>
+</section>
+<div id="toast" role="status" aria-live="polite"></div>
 <div id="app" hidden>
 <header>
-  <div class="row" style="justify-content:space-between">
-    <h1>Gestione Enjoy</h1>
-    <button class="small" id="logout">Esci</button>
-  </div>
-  <div class="row" style="margin-top:10px">
+  <div class="row">
     <input type="date" id="date">
     <button class="small" id="refresh">Aggiorna</button>
-    <button class="small" id="soundBtn" type="button">🔔 Attiva avviso sonoro</button>
+    <button id="soundBtn" type="button" aria-pressed="false" aria-label="Audio avvisi spento" title="Audio avvisi spento">🔕</button>
     <span class="mut" id="updated"></span>
   </div>
   <nav class="tabs" aria-label="Sezioni pannello">
     <button class="tab on" id="tab-tavoli" type="button">Tavoli<span class="count" id="count-tavoli">0</span></button>
     <button class="tab" id="tab-asporto" type="button">Asporto<span class="count" id="count-asporto">0</span></button>
   </nav>
-  <p class="mut" style="margin:8px 0 0">Aperture speciali: <b>martedì 29 dicembre</b> e <b>Befana 6 gennaio</b> aperti, prenotazioni e ordini attivi.</p>
   <div id="orderAlert" hidden role="alert">🔔 NUOVO ORDINE PAGATO — tocca per aprire Asporto</div>
   <p class="err" id="err"></p>
 </header>
 <main>
   <section id="view-tavoli">
-    <div class="tavoli-head"><h2>Tavoli</h2><p id="tavoliDate"></p></div>
-    <div class="row" id="shifts"></div>
-    <p class="auto-note">Conferma WhatsApp automatica · Tocca il tavolo per dettagli.</p>
-    <button type="button" class="groupbtn" id="groupOpen">+ Tavolata (più tavoli uniti)</button>
-    <p class="mut" id="summary"></p>
+    <div class="tavoli-head"><div><h2>Tavoli</h2><p id="tavoliDate"></p></div><button type="button" class="groupbtn" id="groupOpen" aria-label="Tavolata, più tavoli uniti" title="Tavolata, più tavoli uniti">+ Tavoli</button></div>
+    <div class="row" id="shifts" hidden></div>
+    <p class="mut" id="summary" hidden></p>
     <div id="tables"></div>
   </section>
 
@@ -209,19 +231,89 @@ dialog input,dialog select{width:100%}dialog .actions{display:flex;gap:10px;marg
 
 <script>
 const API="https://enjoy-payments.netlify.app/.netlify/functions/";
-let token=sessionStorage.getItem("enjoyPanelToken")||"";
-let shift="all", tablesData=null, manualTable=null, tab=sessionStorage.getItem("enjoyPanelTab")==="asporto"?"asporto":"tavoli";
-let knownPaidRefs=null, audioCtx=null, alertTimer=null, soundReady=false;
+// Password solo al primo accesso su questo telefono: poi resta salvata
+// (memoria locale, cookie e IndexedDB) e il pannello si apre direttamente.
+// Il backend admin (nomi, telefoni, ordini) non deve mai essere pubblico.
+const safeStore={
+  get(store,key){try{return window[store].getItem(key)||""}catch(e){return ""}},
+  set(store,key,value){try{window[store].setItem(key,value);return true}catch(e){return false}},
+  remove(store,key){try{window[store].removeItem(key)}catch(e){}}
+};
+const panelStorage={
+  cookieGet(){try{const m=document.cookie.match(/(?:^|; )enjoyPanelToken=([^;]*)/);return m?decodeURIComponent(m[1]):""}catch(e){return ""}},
+  cookieSet(value){try{document.cookie="enjoyPanelToken="+encodeURIComponent(value)+"; Max-Age=31536000; Path=/; SameSite=Lax"+(location.protocol==="https:"?"; Secure":"")}catch(e){}},
+  cookieRemove(){try{document.cookie="enjoyPanelToken=; Max-Age=0; Path=/; SameSite=Lax"+(location.protocol==="https:"?"; Secure":"")}catch(e){}},
+  idb(mode,value){return new Promise(resolve=>{
+    let done=false;const finish=v=>{if(!done){done=true;resolve(v)}};
+    try{
+      if(!window.indexedDB)return finish("");
+      const open=indexedDB.open("enjoyPanel",1);
+      const timer=setTimeout(()=>finish(""),900);
+      open.onupgradeneeded=()=>{try{open.result.createObjectStore("kv")}catch(e){}};
+      open.onerror=()=>{clearTimeout(timer);finish("")};
+      open.onsuccess=()=>{
+        try{
+          const db=open.result;
+          const tx=db.transaction("kv",mode==="get"?"readonly":"readwrite");
+          const store=tx.objectStore("kv");
+          const req=mode==="get"?store.get("token"):mode==="set"?store.put(value,"token"):store.delete("token");
+          req.onsuccess=()=>{clearTimeout(timer);finish(mode==="get"?(req.result||""):"ok")};
+          req.onerror=()=>{clearTimeout(timer);finish("")};
+          tx.oncomplete=()=>{try{db.close()}catch(e){}};
+        }catch(e){clearTimeout(timer);finish("")}
+      };
+    }catch(e){finish("")}
+  })},
+  get(){return safeStore.get("localStorage","enjoyPanelToken")||safeStore.get("sessionStorage","enjoyPanelToken")||this.cookieGet()},
+  set(value){
+    const local=safeStore.set("localStorage","enjoyPanelToken",value);
+    if(local)safeStore.remove("sessionStorage","enjoyPanelToken");else safeStore.set("sessionStorage","enjoyPanelToken",value);
+    this.cookieSet(value);
+    this.idb("set",value);
+  },
+  async setAsync(value){this.set(value);await this.idb("set",value)},
+  async restore(){return this.get()||await this.idb("get")},
+  remove(){safeStore.remove("localStorage","enjoyPanelToken");safeStore.remove("sessionStorage","enjoyPanelToken");this.cookieRemove();this.idb("remove")}
+};
+let token=panelStorage.get();
+if(token)panelStorage.set(token);
+let shift="all", tablesData=null, manualTable=null, tab=safeStore.get("sessionStorage","enjoyPanelTab")==="asporto"?"asporto":"tavoli";
+let knownPaidRefs=null, audioCtx=null, alertTimer=null, soundEnabled=false;
 let groupSelected=new Set();
 let openDetails=new Set();
-function unlockSound(){
+let loadInFlight=false,lastLoadAt=0,loadPromise=null,loadPromiseDate="";
+const memoryCache=new Map();
+const cacheKey=(kind,date)=>"enjoyPanelCache:"+kind+":"+date;
+function readCache(kind,date){const m=memoryCache.get(cacheKey(kind,date));if(m&&Date.now()-m.at<12*60*60*1000)return m.data;try{const x=JSON.parse(localStorage.getItem(cacheKey(kind,date))||"null");return x&&Date.now()-x.at<12*60*60*1000?x.data:null}catch(e){return null}}
+function writeCache(kind,date,data){memoryCache.set(cacheKey(kind,date),{at:Date.now(),data});try{localStorage.setItem(cacheKey(kind,date),JSON.stringify({at:Date.now(),data}))}catch(e){}}
+function showCached(date){
+  const tables=readCache("tables",date),orders=readCache("orders",date);
+  if(tables)renderTables(tables);
+  else if(tablesData?.date!==date)$("tables").innerHTML='<p class="mut">Caricamento tavoli…</p>';
+  if(orders)renderOrders(orders);
+  return Boolean(tables||orders);
+}
+function updateSoundBtn(){
+  const b=document.getElementById("soundBtn");
+  if(!b)return;
+  b.textContent=soundEnabled?"🔔":"🔕";
+  b.classList.toggle("on",soundEnabled);
+  b.setAttribute("aria-pressed",soundEnabled?"true":"false");
+  b.setAttribute("aria-label",soundEnabled?"Audio avvisi attivo":"Audio avvisi spento");
+  b.title=soundEnabled?"Audio avvisi attivo":"Audio avvisi spento";
+}
+function ensureAudio(){
   try{
     audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();
     if(audioCtx.state==="suspended")audioCtx.resume();
-    soundReady=true;
-    const b=document.getElementById("soundBtn");
-    if(b){b.textContent="🔔 Avviso sonoro attivo";b.classList.add("on")}
-  }catch(e){}
+    return true;
+  }catch(e){return false}
+}
+function toggleSound(){
+  soundEnabled=!soundEnabled;
+  if(soundEnabled&&!ensureAudio())soundEnabled=false;
+  updateSoundBtn();
+  if(soundEnabled)playOrderSound();
 }
 function beep(start,freq=880){
   if(!audioCtx)return;
@@ -233,7 +325,7 @@ function beep(start,freq=880){
   o.connect(g).connect(audioCtx.destination);o.start(start);o.stop(start+.35);
 }
 function playOrderSound(){
-  unlockSound();if(!audioCtx)return;
+  if(!soundEnabled||!ensureAudio())return;
   const t=audioCtx.currentTime+.05;
   [0,.42,.84].forEach((d,i)=>beep(t+d,i===1?1175:880));
 }
@@ -266,7 +358,7 @@ function checkNewPaidOrders(data){
 }
 function showTab(next){
   tab=next==="asporto"?"asporto":"tavoli";
-  sessionStorage.setItem("enjoyPanelTab",tab);
+  safeStore.set("sessionStorage","enjoyPanelTab",tab);
   $("view-tavoli").hidden=tab!=="tavoli";
   $("view-asporto").hidden=tab!=="asporto";
   $("tab-tavoli").classList.toggle("on",tab==="tavoli");
@@ -278,6 +370,8 @@ const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&
 const eur=c=>(c/100).toLocaleString("it-IT",{style:"currency",currency:"EUR"});
 const todayRome=()=>new Intl.DateTimeFormat("en-CA",{timeZone:"Europe/Rome"}).format(new Date());
 $("date").value=todayRome();
+let toastTimer=null;
+function showToast(message,error=false){const t=$("toast");if(!t)return;t.textContent=message;t.className=error?"show error":"show";if(toastTimer)clearTimeout(toastTimer);toastTimer=setTimeout(()=>{t.className=""},3600)}
 
 async function api(path,opts={}){
   const r=await fetch(API+path,{...opts,headers:{"Content-Type":"application/json","X-Admin-Token":token,...(opts.headers||{})}});
@@ -286,13 +380,48 @@ async function api(path,opts={}){
   return data;
 }
 function customerName(c){return esc([c?.firstName,c?.lastName].filter(Boolean).join(" ")||c?.name||"Cliente")}
+function customerSurname(c){const last=String(c?.lastName||"").trim();if(last)return esc(last);const parts=String(c?.name||"").trim().split(/\s+/).filter(Boolean);return esc(parts.length>1?parts[parts.length-1]:(parts[0]||c?.firstName||"Cliente"))}
 function tableNameFromId(id){const m=/^(sala|saletta)-(\d+)$/.exec(String(id||""));if(!m)return "";return (m[1]==="saletta"?"Saletta ":"Tavolo ")+Number(m[2])}
 function tableLabel(x){return tableNameFromId(x?.id||x?.tableId)||x?.label||x?.tableLabel||"Senza numero di tavolo"}
-function arrivedCheck(b){return `<button type="button" class="arrived-btn ${b.arrived?"on":""}" aria-pressed="${b.arrived?"true":"false"}" onclick="event.stopPropagation();toggleArrived('${esc(b.reference)}',${b.arrived?"false":"true"},this)"><span class="circle">${b.arrived?"✓":""}</span>Arrivato</button>`}
-function toggleDetails(reference){
+function arrivedCheck(b){return `<button type="button" class="arrived-switch ${b.arrived?"on":""}" role="switch" aria-checked="${b.arrived?"true":"false"}" aria-label="Arrivato" data-reference="${esc(b.reference)}" data-arrived="${b.arrived?"true":"false"}" onclick="event.stopPropagation()" onpointerdown="startArrivedSlide(event,this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();event.stopPropagation();toggleArrived('${esc(b.reference)}',${b.arrived?"false":"true"},this)}"><span class="track"><span class="knob"></span></span></button>`}
+function startArrivedSlide(event,el){
+  event.preventDefault();event.stopPropagation();
+  if(el.disabled)return;
+  const arrived=el.dataset.arrived==="true";
+  const reference=el.dataset.reference;
+  const knob=el.querySelector(".knob");
+  const startX=event.clientX;
+  const base=arrived?20:0;
+  let dx=0,moved=false;
+  el.classList.add("dragging");
+  try{el.setPointerCapture(event.pointerId)}catch(e){}
+  const move=e=>{
+    dx=e.clientX-startX;
+    if(Math.abs(dx)>3)moved=true;
+    const x=Math.max(0,Math.min(20,base+dx));
+    knob.style.transform=`translateX(${x}px)`;
+    el.classList.toggle("on",x>=10);
+  };
+  const finish=e=>{
+    el.removeEventListener("pointermove",move);
+    el.removeEventListener("pointerup",finish);
+    el.removeEventListener("pointercancel",finish);
+    el.classList.remove("dragging");
+    knob.style.transform="";
+    const x=Math.max(0,Math.min(20,base+dx));
+    const next=moved?x>=10:arrived;
+    el.classList.toggle("on",next);
+    if(next!==arrived)toggleArrived(reference,next,el);
+  };
+  el.addEventListener("pointermove",move);
+  el.addEventListener("pointerup",finish);
+  el.addEventListener("pointercancel",finish);
+}
+function toggleDetails(reference,button=null){
   if(openDetails.has(reference))openDetails.delete(reference);else openDetails.add(reference);
-  const el=document.getElementById("detail-"+reference);
-  if(el)el.hidden=!openDetails.has(reference);
+  const root=button?.closest(".tbl")||document;
+  root.querySelectorAll(".details").forEach(el=>{if(el.id==="detail-"+reference)el.hidden=!openDetails.has(reference)});
+  document.querySelectorAll(".info-btn").forEach(b=>{if(b.dataset.reference===reference)b.setAttribute("aria-expanded",openDetails.has(reference)?"true":"false")});
 }
 function detailPhone(c){
   const p=String(c?.phone||"").replace(/[^\d+]/g,""); if(!p) return '<div class="detail-line"><div class="k">Telefono</div><div class="v"><span>—</span></div></div>';
@@ -334,7 +463,7 @@ function freeCompatible(b){
     const xs=Date.parse(x.startsAt), xe=Date.parse(x.endsAt);
     return Number.isFinite(start)&&Number.isFinite(xs)?start<xe&&xs<end:x.time===b.time;
   }).map(x=>x.tableId));
-  return (tablesData.tables||[]).filter(t=>t.capacity>=b.people&&!occ.has(t.id));
+  return (tablesData.tables||[]).filter(t=>t.id!==b.tableId&&t.capacity>=b.people&&!occ.has(t.id));
 }
 function shiftInterval(date,time){const start=Date.parse(date+"T"+time+":00");return[start,start+90*60000]}
 function tableFreeAt(t,date,time){
@@ -365,12 +494,12 @@ async function saveManual(){
   if(!Number.isInteger(people)||people<1||people>manualTable.capacity){$("manualErr").textContent=`Persone da 1 a ${manualTable.capacity}.`;return}
   $("manualSave").disabled=true;
   try{
-    await api("admin-table-create",{method:"POST",body:JSON.stringify({
+    const data=await api("admin-table-create",{method:"POST",body:JSON.stringify({
       tableId:manualTable.id,date:tablesData.date,time:$("manualShift").value,people,
       customer:{name,phone:$("manualPhone").value.trim()||null},
       idempotencyKey:"manual-"+Date.now()+"-"+Math.random().toString(36).slice(2,10)
     })});
-    $("manualDialog").close();await load();
+    $("manualDialog").close();if(!applyTablesOverview(data))await load(true);
   }catch(e){$("manualErr").textContent=e.message}
   finally{$("manualSave").disabled=false}
 }
@@ -419,12 +548,12 @@ async function saveGroup(){
   if(people>capacity){$("groupErr").textContent=`I tavoli scelti tengono ${capacity} persone: aggiungi un tavolo.`;return}
   $("groupSave").disabled=true;
   try{
-    await api("admin-table-group-create",{method:"POST",body:JSON.stringify({
+    const data=await api("admin-table-group-create",{method:"POST",body:JSON.stringify({
       tableIds,date:tablesData.date,time:$("groupShift").value,people,
       customer:{name,phone:$("groupPhone").value.trim()||null},
       idempotencyKey:"tavolata-"+Date.now()+"-"+Math.random().toString(36).slice(2,10)
     })});
-    $("groupDialog").close();await load();
+    $("groupDialog").close();if(!applyTablesOverview(data))await load(true);
   }catch(e){$("groupErr").textContent=e.message}
   finally{$("groupSave").disabled=false}
 }
@@ -432,10 +561,18 @@ function renderTables(data){
   tablesData=data;
   const activeBookings=(data.bookings||[]).filter(b=>["REQUESTED","CONFIRMED"].includes(b.effectiveStatus));
   const extraTimes=[...new Set(activeBookings.map(b=>b.time).filter(t=>t&&!(data.shiftTimes||[]).includes(t)))].sort();
+  // Turni solo sabato e domenica (doppio turno): gli altri giorni niente
+  // riga turni e si vedono tutte le prenotazioni della sera.
+  const dow=new Date((data.date||"")+"T12:00:00Z").getUTCDay();
+  const weekend=dow===0||dow===6;
+  if(!weekend)shift="all";
   if(shift!=="all"&&!(data.shiftTimes||[]).includes(shift)&&!extraTimes.includes(shift))shift="all";
-  const times=["all",...(data.shiftTimes||[]),...extraTimes];
-  $("shifts").innerHTML=times.map(t=>`<button class="small shiftbtn ${shift===t?"on":""}" data-shift="${t}">${t==="all"?"Tutta la sera":extraTimes.includes(t)?t+" già prenotato":t}</button>`).join("");
-  document.querySelectorAll("[data-shift]").forEach(b=>b.onclick=()=>{shift=b.dataset.shift;renderTables(tablesData)});
+  $("shifts").hidden=!weekend;
+  if(weekend){
+    const times=["all",...(data.shiftTimes||[]),...extraTimes];
+    $("shifts").innerHTML=times.map(t=>`<button class="small shiftbtn ${shift===t?"on":""}" data-shift="${t}">${t==="all"?"Tutta la sera":extraTimes.includes(t)?t+" già prenotato":t}</button>`).join("");
+    document.querySelectorAll("[data-shift]").forEach(b=>b.onclick=()=>{shift=b.dataset.shift;renderTables(tablesData)});
+  }else $("shifts").innerHTML="";
   const s=data.summary||{};
   try{$("tavoliDate").textContent=new Intl.DateTimeFormat("it-IT",{weekday:"long",day:"numeric",month:"long",timeZone:"Europe/Rome"}).format(new Date(data.date+"T12:00:00"))}catch(e){$("tavoliDate").textContent=data.date||""}
   $("summary").textContent=`${s.totalTables||22} tavoli · da confermare ${s.requested||0} · confermate ${s.confirmed||0} · seduti ${s.seated||0}${extraTimes.length?" · incluse prenotazioni già prese fuori dai nuovi turni":""}`;
@@ -450,95 +587,178 @@ function renderTables(data){
     const res=shift==="all"?all:all.filter(b=>overlapsShift(b,shift));
     const canBook=(data.shiftTimes||[]).some(time=>(shift==="all"||shift===time)&&tableFreeAt(t,data.date,time));
     const bookBtn=canBook?`<button type="button" class="bookbtn" onclick="openManual('${t.id}','${shift==="all"?"":shift}')">+ Prenota</button>`:"";
+    // "+ Prenota" sotto un tavolo già prenotato solo sabato e domenica,
+    // per aggiungere il secondo turno delle 21:45 se è ancora libero.
+    // Nei feriali non c'è il doppio turno: niente scritta sotto il prenotato
+    // (il tavolo libero mantiene il suo "+ Prenota" tutti i giorni).
+    const canBookSecondTurn=weekend&&(data.shiftTimes||[]).includes("21:45")
+      &&tableFreeAt(t,data.date,"21:45")
+      &&res.some(b=>b.time&&b.time<"21:45");
+    const bookBtnUnder=canBookSecondTurn?`<button type="button" class="bookbtn" onclick="openManual('${t.id}','21:45')">+ Prenota</button>`:"";
     if(!res.length){
       return `<div class="tbl free"><div class="free-line"><div><div class="top"><b>${esc(tableLabel(t))}</b></div><div class="empty">Libero${t.manualOnly?" · solo manuale":""}</div></div>${bookBtn}</div></div>`;
     }
     const rows=res.map(b=>{
       const free=b.groupId?[]:freeCompatible(b);
-      const people=b.groupId?`Tavolata · ${b.groupPeople||b.people} persone totali`:`${b.people} persone`;
-      const status=b.arrived?'<div class="booking-status" style="color:#2ecc71">Arrivato / seduto</div>'
-        :b.effectiveStatus==="REQUESTED"?'<div class="booking-status req">Da confermare</div>':"";
+      const people=`x${b.groupId?(b.groupPeople||b.people):b.people}`;
+      const status=!b.arrived&&b.effectiveStatus==="REQUESTED"?'<div class="booking-status req">Da confermare</div>':"";
       const outside=b.outsideCurrentShifts||extraTimes.includes(b.time)?' · già prenotato':"";
       return `<div>
-        <div class="booking-row" role="button" tabindex="0" aria-expanded="${openDetails.has(b.reference)?"true":"false"}" onclick="toggleDetails('${esc(b.reference)}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleDetails('${esc(b.reference)}')}">
+        <div class="booking-row">
           <div class="booking-main">
             <div class="top"><b>${esc(tableLabel(t))}</b></div>
-            <div class="booking-who">${customerName(b.customer)} · ${esc(people)}${outside}</div>
+            <div class="booking-who">${customerSurname(b.customer)} · ${esc(people)} · ${esc(b.time)}${outside}</div>
             ${status}
           </div>
-          <div><div class="booking-time">${esc(b.time)}</div>${arrivedCheck(b)}</div>
-          <span class="chev">›</span>
+          <div class="booking-side">${arrivedCheck(b)}<button type="button" class="info-btn" data-action="info" data-reference="${esc(b.reference)}" aria-expanded="${openDetails.has(b.reference)?"true":"false"}">Info</button></div>
         </div>
         <div class="details" id="detail-${esc(b.reference)}" ${openDetails.has(b.reference)?"":"hidden"}>
           ${detailPhone(b.customer)}
           ${b.notes?`<div class="detail-line"><div class="k">Note</div><div class="v"><span>${esc(b.notes)}</span></div></div>`:""}
           <div class="detail-actions">
-            ${b.groupId?(b.arrived?"":`<button type="button" class="cancel" onclick="if(confirm('Annullare tutta la tavolata? Si liberano tutti i tavoli.'))act('cancel','${esc(b.reference)}')">Annulla tavolata</button>`)
-            :`<select id="mv-${esc(b.reference)}" aria-label="Sposta su tavolo">${free.map(x=>`<option value="${x.id}">${esc(tableLabel(x))}</option>`).join("")}</select>
-              <button type="button" ${free.length?"":"disabled"} onclick="moveTable('${esc(b.reference)}')">Sposta tavolo</button>
-              <button type="button" class="cancel" onclick="if(confirm('Annullare questa prenotazione?'))act('cancel','${esc(b.reference)}')">Annulla</button>`}
+            ${b.groupId?(b.arrived?"":`<button type="button" class="cancel" data-action="cancel" data-group="true" data-reference="${esc(b.reference)}">Annulla tavolata</button>`)
+            :`<select data-move-select="${esc(b.reference)}" aria-label="Sposta su tavolo" ${free.length?"":"disabled"}>${free.length?free.map(x=>`<option value="${esc(x.id)}">${esc(tableLabel(x))}</option>`).join(""):'<option value="">Nessun tavolo libero</option>'}</select>
+              <button type="button" data-action="move" data-reference="${esc(b.reference)}" ${free.length?"":"disabled"}>Sposta tavolo</button>
+              <button type="button" class="cancel" data-action="cancel" data-reference="${esc(b.reference)}">Annulla</button>`}
           </div>
         </div>
       </div>`;
     }).join("");
-    return `<div class="tbl">${rows}${bookBtn?`<div class="bookbtn-row">${bookBtn}</div>`:""}</div>`;
+    return `<div class="tbl">${rows}${bookBtnUnder?`<div class="bookbtn-row">${bookBtnUnder}</div>`:""}</div>`;
   };
   $("tables").innerHTML=["Sala","Saletta"].map(zone=>{
     const zoneTables=(data.tables||[]).filter(t=>t.zoneLabel===zone);
-    return zoneTables.length?`<h2 class="zone">${zone}</h2><div class="grid">${zoneTables.map(tableCard).join("")}</div>`:"";
+    return zoneTables.length?`${zone==="Sala"?"":`<h2 class="zone">${zone}</h2>`}<div class="grid">${zoneTables.map(tableCard).join("")}</div>`:"";
   }).join("");
 }
 let loadSeq=0;
-async function load(){
+async function load(force=false,skipTables=false){
+  const wantedDate=$("date").value;
+  if(loadPromise&&loadPromiseDate===wantedDate)return loadPromise;
+  if(!force&&Date.now()-lastLoadAt<3000)return;
+  loadPromiseDate=wantedDate;
+  loadPromise=loadNow(force,skipTables).finally(()=>{if(loadPromiseDate===wantedDate){loadPromise=null;loadPromiseDate=""}});
+  return loadPromise;
+}
+async function loadNow(force=false,skipTables=false){
+  loadInFlight=true;lastLoadAt=Date.now();
   const seq=++loadSeq;
   const selectedDate=$("date").value;
   const today=todayRome();
   $("err").textContent="";
+  showCached(selectedDate);
+  let firstError=null,anySuccess=false,authError=null;
+  const tablesPromise=skipTables?Promise.resolve():api("admin-tables?date="+encodeURIComponent(selectedDate))
+    .then(tables=>{if(seq!==loadSeq)return;anySuccess=true;writeCache("tables",selectedDate,tables);renderTables(tables)})
+    .catch(e=>{firstError=firstError||e;if(/401|non valido|autorizzato/i.test(e.message))authError=e});
+  const ordersPromise=(tab==="tavoli"&&!skipTables?tablesPromise.then(()=>new Promise(r=>setTimeout(r,250))):Promise.resolve()).then(()=>api("admin-orders?date="+encodeURIComponent(selectedDate)))
+    .then(orders=>{if(seq!==loadSeq)return;anySuccess=true;writeCache("orders",selectedDate,orders);if(selectedDate===today)checkNewPaidOrders(orders);renderOrders(orders)})
+    .catch(e=>{firstError=firstError||e;if(/401|non valido|autorizzato/i.test(e.message))authError=e});
+  // Avviso ordini di oggi in sottofondo: non blocca tavoli/asporto scelti.
+  const todayPromise=selectedDate===today?Promise.resolve():api("admin-orders?date="+encodeURIComponent(today))
+    .then(orders=>{if(seq===loadSeq)checkNewPaidOrders(orders)}).catch(()=>{});
   try{
-    const requests=[
-      api("admin-orders?date="+encodeURIComponent(selectedDate)),
-      api("admin-tables?date="+encodeURIComponent(selectedDate))
-    ];
-    // L'avviso deve riguardare solo il servizio di oggi, anche se nel
-    // pannello è selezionato un altro giorno da consultare.
-    if(selectedDate!==today)requests.push(api("admin-orders?date="+encodeURIComponent(today)));
-    const [orders,tables,todayOrders]=await Promise.all(requests);
+    await Promise.all([tablesPromise,ordersPromise]);
     if(seq!==loadSeq)return;
-    checkNewPaidOrders(todayOrders||orders); renderOrders(orders); renderTables(tables);
+    if(firstError)throw firstError;
     $("updated").textContent="Aggiornato "+new Date().toLocaleTimeString("it-IT",{hour:"2-digit",minute:"2-digit",second:"2-digit"});
+    todayPromise.catch(()=>{});
   }catch(e){
-    if(/401|non valido|autorizzato/i.test(e.message)){logout();$("loginErr").textContent="Password sbagliata."}
-    else $("err").textContent=e.message;
-  }
+    if(authError&&!anySuccess&&!skipTables){
+      // Una sola verifica di conferma prima di chiedere di nuovo la password:
+      // un errore momentaneo non deve farla reinserire in continuazione.
+      try{
+        const tables=await api("admin-tables?date="+encodeURIComponent(selectedDate));
+        writeCache("tables",selectedDate,tables);renderTables(tables);
+        $("err").textContent="";
+      }catch(retryError){
+        if(/401|non valido|autorizzato/i.test(retryError.message)){token="";panelStorage.remove();showAccess("Accesso scaduto: inserisci la password una volta.")}
+        else $("err").textContent=retryError.message;
+      }
+    }else $("err").textContent=e.message;
+  }finally{if(seq===loadSeq)loadInFlight=false}
 }
-async function act(action,reference){
-  try{await api("admin-table-"+action,{method:"POST",body:JSON.stringify({reference})});await load()}
-  catch(e){$("err").textContent=e.message}
+function applyTablesOverview(data){if(data&&data.tables){writeCache("tables",data.date||$("date").value,data);renderTables(data);return true}return false}
+async function act(action,reference,button=null){
+  const oldText=button?.textContent;
+  if(button){button.disabled=true;button.textContent=action==="cancel"?"Annullo…":"Attendi…"}
+  try{
+    const data=await api("admin-table-"+action,{method:"POST",body:JSON.stringify({reference})});
+    openDetails.delete(reference);
+    if(!applyTablesOverview(data))await load(true);
+    if(action==="cancel")showToast("Prenotazione annullata.");
+  }catch(e){
+    $("err").textContent=e.message;showToast(e.message,true);
+    if(button){button.disabled=false;button.textContent=oldText;button.classList.remove("armed");delete button.dataset.armed}
+  }
 }
 async function toggleArrived(reference,arrived,el){
   if(el)el.disabled=true;
-  try{await api("admin-table-arrived",{method:"POST",body:JSON.stringify({reference,arrived})});await load()}
-  catch(e){$("err").textContent=e.message;await load()}
+  try{const data=await api("admin-table-arrived",{method:"POST",body:JSON.stringify({reference,arrived})});if(!applyTablesOverview(data))await load(true)}
+  catch(e){$("err").textContent=e.message;await load(true)}
 }
-async function moveTable(reference){
-  const tableId=document.getElementById("mv-"+reference)?.value; if(!tableId)return;
-  try{await api("admin-table-assign",{method:"POST",body:JSON.stringify({reference,tableId})});await load()}
-  catch(e){$("err").textContent=e.message}
-}
-function showApp(){$("login").hidden=true;$("app").hidden=false;load()}
-function logout(){token="";sessionStorage.removeItem("enjoyPanelToken");$("app").hidden=true;$("login").hidden=false;$("pw").value="";$("pw").focus()}
-$("enter").onclick=async()=>{unlockSound();
-  token=$("pw").value.trim().toLowerCase();
-  if(!token)return;
-  $("loginErr").textContent="";
+async function moveTable(reference,button=null){
+  const root=button?.closest(".details")||document;
+  const select=[...root.querySelectorAll("[data-move-select]")].find(x=>x.dataset.moveSelect===reference);
+  const tableId=select?.value;
+  if(!tableId){showToast("Scegli un tavolo libero.",true);return}
+  const oldText=button?.textContent;
+  if(button){button.disabled=true;button.textContent="Sposto…"}
+  if(select)select.disabled=true;
   try{
-    await api("admin-tables?date="+encodeURIComponent($("date").value));
-    sessionStorage.setItem("enjoyPanelToken",token);
-    showApp();
-  }catch(e){token="";$("loginErr").textContent=/401|non valido|autorizzato/i.test(e.message)?"Password sbagliata.":e.message}
-};
-$("pw").addEventListener("keydown",e=>{if(e.key==="Enter")$("enter").click()});
-$("logout").onclick=logout;
+    const data=await api("admin-table-assign",{method:"POST",body:JSON.stringify({reference,tableId})});
+    if(!applyTablesOverview(data))await load(true);
+    showToast("Tavolo spostato.");
+  }catch(e){
+    $("err").textContent=e.message;showToast(e.message,true);
+    if(button){button.disabled=false;button.textContent=oldText}
+    if(select)select.disabled=false;
+  }
+}
+function showAccess(message=""){
+  $("app").hidden=true;$("access").hidden=false;
+  $("accessErr").textContent=message;
+  setTimeout(()=>$("accessPassword").focus(),50);
+}
+function showApp(initialTables=null){
+  if(!token){showAccess();return}
+  $("access").hidden=true;$("app").hidden=false;
+  if(initialTables){writeCache("tables",initialTables.date||$("date").value,initialTables);renderTables(initialTables);load(true,true)}
+  else load(true);
+}
+async function firstAccess(){
+  const value=$("accessPassword").value.trim();
+  if(!value){$("accessErr").textContent="Scrivi la password.";return}
+  $("accessBtn").disabled=true;$("accessErr").textContent="Controllo…";
+  token=value;
+  try{
+    const initialTables=await api("admin-tables?date="+encodeURIComponent($("date").value));
+    await panelStorage.setAsync(token);$("accessPassword").value="";
+    showApp(initialTables);
+  }catch(e){
+    token="";panelStorage.remove();
+    $("accessErr").textContent=/401|non valido|autorizzato/i.test(e.message)?"Password non corretta.":e.message;
+  }finally{$("accessBtn").disabled=false}
+}
+$("tables").addEventListener("click",event=>{
+  const button=event.target.closest("[data-action]");
+  if(!button||button.disabled)return;
+  const reference=button.dataset.reference;
+  if(button.dataset.action==="info"){event.preventDefault();toggleDetails(reference,button);return}
+  if(button.dataset.action==="move"){event.preventDefault();moveTable(reference,button);return}
+  if(button.dataset.action==="cancel"){
+    event.preventDefault();
+    if(button.dataset.armed!=="true"){
+      button.dataset.armed="true";button.classList.add("armed");
+      button.textContent=button.dataset.group==="true"?"Tocca ancora: annulla tavolata":"Tocca ancora per annullare";
+      setTimeout(()=>{if(button.isConnected&&button.dataset.armed==="true"){delete button.dataset.armed;button.classList.remove("armed");button.textContent=button.dataset.group==="true"?"Annulla tavolata":"Annulla"}},4500);
+      return;
+    }
+    act("cancel",reference,button);
+  }
+});
+$("accessBtn").onclick=firstAccess;
+$("accessPassword").addEventListener("keydown",e=>{if(e.key==="Enter")firstAccess()});
 $("tab-tavoli").onclick=()=>showTab("tavoli");
 $("tab-asporto").onclick=()=>showTab("asporto");
 showTab(tab);
@@ -549,13 +769,26 @@ $("groupCancel").onclick=()=>$("groupDialog").close();
 $("groupSave").onclick=saveGroup;
 $("groupShift").onchange=renderGroupTables;
 $("groupPeople").oninput=renderGroupTables;
-$("refresh").onclick=load;
-$("soundBtn").onclick=()=>{unlockSound();playOrderSound()};
+$("refresh").onclick=()=>load(true);
+$("soundBtn").onclick=toggleSound;updateSoundBtn();
 $("orderAlert").onclick=()=>showTab("asporto");
-$("date").onchange=load;
+function updateShiftVisibility(){
+  const dow=new Date(($("date").value||"")+"T12:00:00Z").getUTCDay();
+  const weekend=dow===0||dow===6;
+  $("shifts").hidden=!weekend;
+  if(!weekend){shift="all";$("shifts").innerHTML=""}
+}
+$("date").onchange=()=>{updateShiftVisibility();load(true)};
+updateShiftVisibility();
 setInterval(()=>{if(!$("app").hidden)load()},20000);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&!$("app").hidden)load()});
-if(token)showApp();
+(async()=>{
+  if(!token){
+    const restored=await panelStorage.restore();
+    if(restored){token=restored;panelStorage.set(token)}
+  }
+  showApp();
+})();
 </script>
 </body>
 </html>
