@@ -8,7 +8,7 @@
 <title>Gestione Enjoy</title>
 <link rel="preconnect" href="https://enjoy-payments.netlify.app" crossorigin>
 <style>
-:root{--bg:#111;--card:#1c1a17;--line:#3a352c;--txt:#f5efe4;--mut:#b8ad99;--gold:#d8b978;--orange:#e07a2f;--orange-soft:rgba(224,122,47,.28);--orange-mid:rgba(224,122,47,.55)}
+:root{color-scheme:dark;--bg:#000;--card:#1c1a17;--line:#3a352c;--txt:#f5efe4;--mut:#b8ad99;--gold:#d8b978;--orange:#e07a2f;--orange-soft:rgba(224,122,47,.28);--orange-mid:rgba(224,122,47,.55)}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--txt);font-family:-apple-system,system-ui,Segoe UI,Roboto,sans-serif}
 header{position:sticky;top:0;background:#111f2;padding:10px 12px;border-bottom:1px solid var(--line);z-index:5;backdrop-filter:blur(8px)}
 h1{font-size:19px;margin:0;letter-spacing:.03em}h2{font-size:18px;margin:20px 0 10px;color:var(--txt)}h2.zone{font-size:20px;margin:24px 0 10px;padding-bottom:6px;border-bottom:1px solid var(--line)}
@@ -58,8 +58,6 @@ dialog input,dialog select{width:100%}dialog .actions{display:flex;gap:10px;marg
 @keyframes orderFlash{50%{background:#fff;color:#8a430d;border-color:var(--orange)}}
 .tab.new-order{animation:orderFlash .7s steps(2,start) infinite;border-color:#fff}
 .tab.new-order .count{background:#fff;color:#8a430d}
-#soundBtn{width:42px;height:42px;padding:0;border-radius:999px;background:transparent;border-color:rgba(255,255,255,.24);font-size:20px;line-height:1;display:inline-flex;align-items:center;justify-content:center;flex:none;opacity:.55;filter:grayscale(1)}
-#soundBtn.on{background:var(--orange);border-color:var(--orange);color:#fff;opacity:1;filter:none}
 .groupbtn{width:100%;margin-top:12px;padding:15px;font-size:18px;font-weight:900;background:transparent;border:2px solid var(--orange);color:#ffb877;border-radius:14px}
 .badge.group{background:#fff;color:#8a430d;border:2px solid var(--orange)}
 #groupTables{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px;max-height:46vh;overflow:auto}
@@ -125,12 +123,14 @@ dialog input,dialog select{width:100%}dialog .actions{display:flex;gap:10px;marg
 #view-tavoli .detail-actions button{flex:1;border-radius:999px;background:rgba(8,7,6,.72);border:1px solid rgba(255,255,255,.24);color:#f3eadf;font-weight:400;padding:12px}
 #view-tavoli .detail-actions button.cancel{color:#ff8a80}
 #view-tavoli .detail-actions button:disabled{opacity:.45}
-#view-tavoli h2.zone{font-size:28px;font-weight:600;margin:28px 2px 4px}
+#view-tavoli h2.zone{display:flex;align-items:center;gap:16px;font-size:44px;font-weight:200;letter-spacing:-.02em;line-height:1.1;text-align:center;margin:40px 2px 14px;color:#f3eadf}
+#view-tavoli h2.zone::before,#view-tavoli h2.zone::after{content:"";flex:1;border-top:1px solid #2c2c2e}
 #view-tavoli .grid{gap:0}
 #view-tavoli .tbl,#view-tavoli .tbl.req,#view-tavoli .tbl.conf,#view-tavoli .tbl.seated,#view-tavoli .tbl.mixed,#view-tavoli .tbl.free{background:transparent;border:0;border-bottom:1px solid #2c2c2e;border-radius:0;padding:0}
 #view-tavoli .booking-row{align-items:center;padding:18px 2px;cursor:default}
 #view-tavoli .tbl .top b{font-size:52px;font-weight:200;line-height:1;letter-spacing:-.03em}
 #view-tavoli .booking-who{font-size:17px;color:#98989f;margin-top:5px}
+#view-tavoli .booking-surname{color:#fff}
 #view-tavoli .booking-side{display:flex;flex-direction:column;align-items:flex-end;gap:8px;flex:none}
 #view-tavoli .arrived-switch{padding:0}
 #view-tavoli .info-btn{background:transparent;border:0;color:#e07a2f;font-size:15px;font-weight:400;padding:2px 4px;cursor:pointer}
@@ -140,17 +140,46 @@ dialog input,dialog select{width:100%}dialog .actions{display:flex;gap:10px;marg
 #view-tavoli .bookbtn-row{padding:0 2px 16px}
 #view-tavoli .tavoli-head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
 #view-tavoli .tavoli-head>div{min-width:0}
-#view-tavoli .tavoli-head .groupbtn{width:auto;flex:none;margin:0 0 16px;padding:15px 30px;font-size:22px;font-weight:600;white-space:nowrap}
+#view-tavoli .tavoli-head .groupbtn{width:auto;min-width:168px;flex:none;margin:0 0 16px;padding:8px 34px;font-size:20px;line-height:1.15;font-weight:500;white-space:nowrap;color:#fff}
 #toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);z-index:50;max-width:min(92vw,520px);padding:14px 18px;border-radius:999px;background:#f3eadf;color:#171310;font-size:16px;font-weight:600;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.45);opacity:0;pointer-events:none;transition:opacity .2s ease,transform .2s ease}
 #toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 #toast.error{background:#3a1714;color:#ffb4ab;border:1px solid rgba(255,138,128,.55)}
 #view-tavoli .detail-actions button.armed{background:#e07a2f;border-color:#e07a2f;color:#fff;font-weight:700}
-#view-tavoli #tables{border-top:1px solid #2c2c2e;margin-top:6px}
+#view-tavoli #tables{border-top:1px solid #2c2c2e;margin-top:30px}
 #access{max-width:420px;margin:18vh auto 0;padding:24px}
 #access h2{font-size:44px;font-weight:200;margin:0 0 6px}
 #access p{color:#98989f;font-weight:300;line-height:1.45}
 #access input{width:100%;border-radius:999px;background:#1d1915;border:1px solid #4a4036;padding:15px 18px;margin:14px 0 10px}
 #access button{width:100%;border-radius:999px;background:rgba(8,7,6,.72);border:1px solid rgba(255,255,255,.24);color:#e07a2f;padding:15px;font-weight:500}
+
+/* Header stile iPhone (Orologio/Sveglie): nero, hairline, segmented control */
+body{background:#000}
+header{background:rgba(0,0,0,.82);border-bottom:.5px solid #2c2c2e;padding:calc(10px + env(safe-area-inset-top)) 16px 10px;backdrop-filter:blur(20px) saturate(180%);-webkit-backdrop-filter:blur(20px) saturate(180%)}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;max-width:760px;margin:0 auto}
+.date-nav{position:relative;display:flex;align-items:center;gap:10px;min-width:0}
+#date{position:absolute;inset:0;width:100%;height:100%;margin:0;padding:0;border:0;opacity:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#nextDay{background:transparent;border:1px solid #fff;border-radius:999px;padding:10px 52px;min-width:min(68vw,280px);color:#fff;font-family:-apple-system,system-ui,sans-serif;font-size:18px;font-weight:600;letter-spacing:-.01em;white-space:nowrap;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#nextDay:active{background:rgba(255,255,255,.16)}
+#refresh{background:#2c2c2e;border:0;border-radius:999px;color:#fff;font-family:-apple-system,system-ui,sans-serif;font-size:15px;font-weight:600;padding:7px 16px;flex:none;-webkit-tap-highlight-color:transparent}
+#refresh:active{background:#48484a}
+.tabs{max-width:760px;margin:12px auto 0;background:transparent;border:0;border-bottom:.5px solid #2c2c2e;border-radius:0;padding:0;gap:34px;justify-content:flex-start}
+.tab{flex:0 0 auto;background:transparent;border:0;border-bottom:2px solid transparent;border-radius:0;color:#98989f;font-family:-apple-system,system-ui,sans-serif;font-size:17px;font-weight:500;padding:6px 2px 10px;-webkit-tap-highlight-color:transparent}
+.tab.on{background:transparent;border:0;border-bottom:2px solid #e07a2f;color:#fff;box-shadow:none}
+#view-tavoli #tavoliDate{color:#e07a2f;font-size:18px;font-weight:300;letter-spacing:-.01em;line-height:1.2;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.tab .count{background:transparent;color:#e07a2f;font-size:13px;font-weight:500;min-width:0;padding:0;margin-left:5px}
+.tab:not(.on) .count{background:transparent;color:#98989f}
+#orderAlert{max-width:760px;margin:10px auto 0;padding:12px 14px;border:0;border-radius:12px;background:#e07a2f;color:#fff;font-size:16px;font-weight:600;letter-spacing:-.01em}
+#err{max-width:760px;margin:0 auto}
+#err:not(:empty){margin-top:8px}
+/* Parte sopra con respiro: Tavoli/Asporto grandi bianchi sottolineati */
+header{padding:calc(22px + env(safe-area-inset-top)) 20px 0}
+.tabs{width:100%;margin:30px auto 0;gap:28px;justify-content:center}
+.tab{flex:1 1 0;max-width:270px;text-align:center;font-size:31px;font-weight:300;letter-spacing:-.02em;line-height:1.1;color:rgba(255,255,255,.55);padding:4px 28px 16px;border-bottom:3px solid transparent}
+.tab.on{color:#fff;border-bottom:3px solid #e07a2f}
+.tab .count{font-size:17px;vertical-align:10px;margin-left:7px}
+main{padding-top:30px}
+#view-tavoli .tavoli-head h2{margin-top:6px}
+@media(max-width:620px){main{padding:30px 16px 34px}.tabs{margin-top:30px;gap:20px}.tab{font-size:30px;padding-left:14px;padding-right:14px}}
 </style>
 </head>
 <body>
@@ -163,22 +192,24 @@ dialog input,dialog select{width:100%}dialog .actions{display:flex;gap:10px;marg
 <div id="toast" role="status" aria-live="polite"></div>
 <div id="app" hidden>
 <header>
-  <div class="row">
-    <input type="date" id="date">
-    <button class="small" id="refresh">Aggiorna</button>
-    <button id="soundBtn" type="button" aria-pressed="false" aria-label="Audio avvisi spento" title="Audio avvisi spento">🔕</button>
-    <span class="mut" id="updated"></span>
+  <div class="topbar">
+    <div class="date-nav">
+      <button id="nextDay" type="button">Prossimi giorni</button>
+      <input type="date" id="date" aria-label="Giorno">
+    </div>
+    <button id="refresh" type="button">Aggiorna</button>
+    <span id="updated" hidden></span>
   </div>
   <nav class="tabs" aria-label="Sezioni pannello">
     <button class="tab on" id="tab-tavoli" type="button">Tavoli<span class="count" id="count-tavoli">0</span></button>
     <button class="tab" id="tab-asporto" type="button">Asporto<span class="count" id="count-asporto">0</span></button>
   </nav>
-  <div id="orderAlert" hidden role="alert">🔔 NUOVO ORDINE PAGATO — tocca per aprire Asporto</div>
+  <div id="orderAlert" hidden role="alert">Nuovo ordine pagato — tocca per aprire Asporto</div>
   <p class="err" id="err"></p>
 </header>
 <main>
   <section id="view-tavoli">
-    <div class="tavoli-head"><div><h2>Tavoli</h2><p id="tavoliDate"></p></div><button type="button" class="groupbtn" id="groupOpen" aria-label="Tavolata, più tavoli uniti" title="Tavolata, più tavoli uniti">+ Tavoli</button></div>
+    <div class="tavoli-head"><div><h2>Prenotati</h2><p id="tavoliDate"></p></div><button type="button" class="groupbtn" id="groupOpen" aria-label="Tavolata, più tavoli uniti" title="Tavolata, più tavoli uniti">+ Tavoli</button></div>
     <div class="row" id="shifts" hidden></div>
     <p class="mut" id="summary" hidden></p>
     <div id="tables"></div>
@@ -278,7 +309,9 @@ const panelStorage={
 let token=panelStorage.get();
 if(token)panelStorage.set(token);
 let shift="all", tablesData=null, manualTable=null, tab=safeStore.get("sessionStorage","enjoyPanelTab")==="asporto"?"asporto":"tavoli";
-let knownPaidRefs=null, audioCtx=null, alertTimer=null, soundEnabled=false;
+let knownPaidRefs=null, audioCtx=null, alertTimer=null;
+// Suoneria sempre attiva, senza campanella: l'audio si sblocca da solo
+// al primo tocco qualsiasi sul pannello (limite di iPhone/Safari).
 let groupSelected=new Set();
 let openDetails=new Set();
 let loadInFlight=false,lastLoadAt=0,loadPromise=null,loadPromiseDate="";
@@ -293,28 +326,17 @@ function showCached(date){
   if(orders)renderOrders(orders);
   return Boolean(tables||orders);
 }
-function updateSoundBtn(){
-  const b=document.getElementById("soundBtn");
-  if(!b)return;
-  b.textContent=soundEnabled?"🔔":"🔕";
-  b.classList.toggle("on",soundEnabled);
-  b.setAttribute("aria-pressed",soundEnabled?"true":"false");
-  b.setAttribute("aria-label",soundEnabled?"Audio avvisi attivo":"Audio avvisi spento");
-  b.title=soundEnabled?"Audio avvisi attivo":"Audio avvisi spento";
-}
 function ensureAudio(){
   try{
     audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();
-    if(audioCtx.state==="suspended")audioCtx.resume();
+    if(audioCtx.state==="suspended")audioCtx.resume().catch(()=>{});
     return true;
   }catch(e){return false}
 }
-function toggleSound(){
-  soundEnabled=!soundEnabled;
-  if(soundEnabled&&!ensureAudio())soundEnabled=false;
-  updateSoundBtn();
-  if(soundEnabled)playOrderSound();
-}
+function unlockAudio(){ensureAudio()}
+document.addEventListener("pointerdown",unlockAudio,{passive:true});
+document.addEventListener("touchend",unlockAudio,{passive:true});
+document.addEventListener("keydown",unlockAudio);
 function beep(start,freq=880){
   if(!audioCtx)return;
   const o=audioCtx.createOscillator(),g=audioCtx.createGain();
@@ -324,8 +346,10 @@ function beep(start,freq=880){
   g.gain.exponentialRampToValueAtTime(.0001,start+.32);
   o.connect(g).connect(audioCtx.destination);o.start(start);o.stop(start+.35);
 }
-function playOrderSound(){
-  if(!soundEnabled||!ensureAudio())return;
+async function playOrderSound(){
+  if(!ensureAudio())return;
+  if(audioCtx.state==="suspended"){try{await audioCtx.resume()}catch(e){}}
+  if(audioCtx.state!=="running")return;
   const t=audioCtx.currentTime+.05;
   [0,.42,.84].forEach((d,i)=>beep(t+d,i===1?1175:880));
 }
@@ -336,7 +360,7 @@ function clearOrderAlert(){
 }
 function raiseOrderAlert(count){
   const box=document.getElementById("orderAlert");
-  box.textContent=`🔔 ${count>1?count+" NUOVI ORDINI PAGATI":"NUOVO ORDINE PAGATO"} — tocca per aprire Asporto`;
+  box.textContent=`${count>1?count+" nuovi ordini pagati":"Nuovo ordine pagato"} — tocca per aprire Asporto`;
   box.hidden=false;
   document.getElementById("tab-asporto").classList.add("new-order");
   playOrderSound();
@@ -574,7 +598,7 @@ function renderTables(data){
     document.querySelectorAll("[data-shift]").forEach(b=>b.onclick=()=>{shift=b.dataset.shift;renderTables(tablesData)});
   }else $("shifts").innerHTML="";
   const s=data.summary||{};
-  try{$("tavoliDate").textContent=new Intl.DateTimeFormat("it-IT",{weekday:"long",day:"numeric",month:"long",timeZone:"Europe/Rome"}).format(new Date(data.date+"T12:00:00"))}catch(e){$("tavoliDate").textContent=data.date||""}
+  try{$("tavoliDate").textContent=new Intl.DateTimeFormat("it-IT",{weekday:"long",day:"numeric",month:"long",year:"numeric",timeZone:"Europe/Rome"}).format(new Date(data.date+"T12:00:00"))}catch(e){$("tavoliDate").textContent=data.date||""}
   $("summary").textContent=`${s.totalTables||22} tavoli · da confermare ${s.requested||0} · confermate ${s.confirmed||0} · seduti ${s.seated||0}${extraTimes.length?" · incluse prenotazioni già prese fuori dai nuovi turni":""}`;
   $("count-tavoli").textContent=(s.requested||0)+(s.confirmed||0);
   const tableCard=t=>{
@@ -607,7 +631,7 @@ function renderTables(data){
         <div class="booking-row">
           <div class="booking-main">
             <div class="top"><b>${esc(tableLabel(t))}</b></div>
-            <div class="booking-who">${customerSurname(b.customer)} · ${esc(people)} · ${esc(b.time)}${outside}</div>
+            <div class="booking-who"><span class="booking-surname">${customerSurname(b.customer)}</span> · ${esc(people)} · ${esc(b.time)}${outside}</div>
             ${status}
           </div>
           <div class="booking-side">${arrivedCheck(b)}<button type="button" class="info-btn" data-action="info" data-reference="${esc(b.reference)}" aria-expanded="${openDetails.has(b.reference)?"true":"false"}">Info</button></div>
@@ -770,7 +794,6 @@ $("groupSave").onclick=saveGroup;
 $("groupShift").onchange=renderGroupTables;
 $("groupPeople").oninput=renderGroupTables;
 $("refresh").onclick=()=>load(true);
-$("soundBtn").onclick=toggleSound;updateSoundBtn();
 $("orderAlert").onclick=()=>showTab("asporto");
 function updateShiftVisibility(){
   const dow=new Date(($("date").value||"")+"T12:00:00Z").getUTCDay();
@@ -778,7 +801,11 @@ function updateShiftVisibility(){
   $("shifts").hidden=!weekend;
   if(!weekend){shift="all";$("shifts").innerHTML=""}
 }
-$("date").onchange=()=>{updateShiftVisibility();load(true)};
+function setDateLabel(value){try{$("tavoliDate").textContent=new Intl.DateTimeFormat("it-IT",{weekday:"long",day:"numeric",month:"long",year:"numeric",timeZone:"Europe/Rome"}).format(new Date(value+"T12:00:00"))}catch(e){}}
+function openCalendar(){const d=$("date");try{d.showPicker()}catch(e){d.focus();d.click()}}
+$("date").onchange=()=>{setDateLabel($("date").value);updateShiftVisibility();load(true)};
+$("tavoliDate").onclick=openCalendar;
+$("nextDay").onclick=openCalendar;
 updateShiftVisibility();
 setInterval(()=>{if(!$("app").hidden)load()},20000);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&!$("app").hidden)load()});
