@@ -208,6 +208,14 @@ main{padding-top:30px}
 #view-tavoli #tavoliDate{margin-bottom:2px}
 #view-tavoli .tavoli-head p.total-people{color:#98989f;font-size:15px;font-weight:300;margin:0 0 16px}
 #view-tavoli .tavoli-head p.total-people b{color:#fff;font-weight:600}
+/* Slide a sinistra stile iPhone: libera il tavolo quando il cliente va via */
+#view-tavoli .swipe-wrap{position:relative;overflow:hidden}
+#view-tavoli .swipe-action{position:absolute;top:0;right:0;bottom:0;width:118px;border:0;background:#e07a2f;color:#fff;font-size:17px;font-weight:600;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#view-tavoli .swipe-row{position:relative;background:#000;transition:transform .22s ease;touch-action:pan-y;will-change:transform}
+#view-tavoli .swipe-row.dragging{transition:none}
+#toast button{margin-left:12px;border:0;background:transparent;color:#e07a2f;font-size:16px;font-weight:700;cursor:pointer}
+#toast{pointer-events:none}
+#toast.show{pointer-events:auto}
 </style>
 </head>
 <body>
@@ -468,7 +476,7 @@ const eur=c=>(c/100).toLocaleString("it-IT",{style:"currency",currency:"EUR"});
 const todayRome=()=>new Intl.DateTimeFormat("en-CA",{timeZone:"Europe/Rome"}).format(new Date());
 $("date").value=todayRome();
 let toastTimer=null;
-function showToast(message,error=false,ms=3600){const t=$("toast");if(!t)return;t.textContent=message;t.className=error?"show error":"show";if(toastTimer)clearTimeout(toastTimer);toastTimer=setTimeout(()=>{t.className=""},ms)}
+function showToast(message,error=false,ms=3600,actionLabel=null,actionFn=null){const t=$("toast");if(!t)return;t.textContent=message;if(actionLabel&&actionFn){const b=document.createElement("button");b.type="button";b.textContent=actionLabel;b.onclick=()=>{t.className="";actionFn()};t.appendChild(b)}t.className=error?"show error":"show";if(toastTimer)clearTimeout(toastTimer);toastTimer=setTimeout(()=>{t.className=""},ms)}
 
 async function api(path,opts={}){
   const r=await fetch(API+path,{...opts,headers:{"Content-Type":"application/json","X-Admin-Token":token,...(opts.headers||{})}});
@@ -670,7 +678,7 @@ function renderTables(data){
   const countedGroups=new Set();
   let totalPeople=0;
   for(const b of (data.bookings||[])){
-    const counts=b.status==="CONFIRMED"||(b.status==="REQUESTED"&&b.effectiveStatus==="REQUESTED");
+    const counts=["CONFIRMED","COMPLETED"].includes(b.status)||(b.status==="REQUESTED"&&b.effectiveStatus==="REQUESTED");
     if(!counts)continue;
     if(b.groupId){
       if(countedGroups.has(b.groupId))continue;
@@ -727,7 +735,9 @@ function renderTables(data){
       const waStatus=b.whatsappTableConfirmation?.status||"";
       const outside=b.outsideCurrentShifts||extraTimes.includes(b.time)?' · già prenotato':"";
       return `<div>
-        <div class="booking-row">
+        <div class="swipe-wrap">
+          ${b.arrived?`<button type="button" class="swipe-action" data-action="departed" data-reference="${esc(b.reference)}">Liberato</button>`:""}
+          <div class="booking-row swipe-row" ${b.arrived?`data-swipe-reference="${esc(b.reference)}"`:""}>
           <div class="booking-main">
             <div class="top"><b>${esc(tableLabel(t))}</b></div>
             <div class="booking-who"><span class="booking-surname">${customerSurname(b.customer)}</span> · ${esc(people)} · ${esc(b.time)}${outside}</div>
@@ -735,6 +745,7 @@ function renderTables(data){
             ${confirmBtn}
           </div>
           <div class="booking-side">${arrivedCheck(b)}<button type="button" class="info-btn" data-action="info" data-reference="${esc(b.reference)}" aria-expanded="${openDetails.has(b.reference)?"true":"false"}">Info</button></div>
+          </div>
         </div>
         <div class="details" id="detail-${esc(b.reference)}" ${openDetails.has(b.reference)?"":"hidden"}>
           ${detailPhone(b.customer)}
@@ -887,6 +898,15 @@ async function savePeople(){
   }catch(e){$("peopleErr").textContent=e.message}
   finally{$("peopleSave").disabled=false}
 }
+async function setDeparted(reference,departed){
+  try{
+    const data=await api("admin-table-departed",{method:"POST",body:JSON.stringify({reference,departed})});
+    openDetails.delete(reference);
+    if(!applyTablesOverview(data))await load(true);
+    if(departed)showToast("Tavolo liberato.",false,6000,"Annulla",()=>setDeparted(reference,false));
+    else showToast("Tavolo di nuovo occupato.");
+  }catch(e){$("err").textContent=e.message;showToast(e.message,true,6000);await load(true)}
+}
 function showAccess(message=""){
   $("app").hidden=true;$("access").hidden=false;
   $("accessErr").textContent=message;
@@ -912,11 +932,44 @@ async function firstAccess(){
     $("accessErr").textContent=/401|non valido|autorizzato/i.test(e.message)?"Password non corretta.":e.message;
   }finally{$("accessBtn").disabled=false}
 }
+$("tables").addEventListener("pointerdown",event=>{
+  const row=event.target.closest("[data-swipe-reference]");
+  if(!row||event.target.closest("button,select,a,input"))return;
+  const startX=event.clientX,startY=event.clientY;
+  const wasOpen=row.dataset.swipeOpen==="true";
+  const base=wasOpen?-118:0;
+  let dx=0,horizontal=false;
+  row.classList.add("dragging");
+  const move=e=>{
+    dx=e.clientX-startX;
+    const dy=e.clientY-startY;
+    if(!horizontal&&Math.abs(dx)>8&&Math.abs(dx)>Math.abs(dy))horizontal=true;
+    if(!horizontal)return;
+    e.preventDefault();
+    row.style.transform=`translateX(${Math.max(-118,Math.min(0,base+dx))}px)`;
+  };
+  const finish=()=>{
+    document.removeEventListener("pointermove",move);
+    document.removeEventListener("pointerup",finish);
+    document.removeEventListener("pointercancel",finish);
+    row.classList.remove("dragging");
+    const open=horizontal?(base+dx<-55):wasOpen;
+    document.querySelectorAll("[data-swipe-reference]").forEach(other=>{
+      if(other!==row){other.dataset.swipeOpen="false";other.style.transform=""}
+    });
+    row.dataset.swipeOpen=open?"true":"false";
+    row.style.transform=open?"translateX(-118px)":"";
+  };
+  document.addEventListener("pointermove",move,{passive:false});
+  document.addEventListener("pointerup",finish);
+  document.addEventListener("pointercancel",finish);
+});
 $("tables").addEventListener("click",event=>{
   const button=event.target.closest("[data-action]");
   if(!button||button.disabled)return;
   const reference=button.dataset.reference;
   if(button.dataset.action==="info"){event.preventDefault();toggleDetails(reference,button);return}
+  if(button.dataset.action==="departed"){event.preventDefault();setDeparted(reference,true);return}
   if(button.dataset.action==="people"){event.preventDefault();openPeople(reference);return}
   if(button.dataset.action==="move"){event.preventDefault();moveTable(reference,button);return}
   if(button.dataset.action==="confirm"){event.preventDefault();act("confirm",reference,button);return}
