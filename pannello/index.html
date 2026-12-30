@@ -293,6 +293,19 @@ main{padding-top:30px}
   </div>
 </dialog>
 
+<dialog id="peopleDialog">
+  <h2 style="margin-top:0">Modifica persone</h2>
+  <p class="mut" id="peopleWhere"></p>
+  <label for="peopleCount">Persone</label>
+  <input id="peopleCount" type="number" min="1" max="30" step="1" inputmode="numeric">
+  <p class="mut" id="peopleCapacityNote"></p>
+  <p class="err" id="peopleErr"></p>
+  <div class="actions">
+    <button type="button" id="peopleCancel">Annulla</button>
+    <button type="button" class="primary" id="peopleSave">Salva persone</button>
+  </div>
+</dialog>
+
 <script>
 const API="https://enjoy-payments.netlify.app/.netlify/functions/";
 // Password solo al primo accesso su questo telefono: poi resta salvata
@@ -356,6 +369,7 @@ function updateNotifyUI(){
   document.getElementById("notifyHint").hidden=!(notificationsOn&&!audioUnlocked);
 }
 let groupSelected=new Set();
+let editPeopleBooking=null;
 let openDetails=new Set();
 let loadInFlight=false,lastLoadAt=0,loadPromise=null,loadPromiseDate="";
 const memoryCache=new Map();
@@ -723,6 +737,7 @@ function renderTables(data){
           ${waStatus?`<div class="detail-line"><div class="k">WhatsApp di conferma</div><div class="v"><span>${waStatus==="sent"?"Inviato al cliente":waStatus==="skipped_no_phone"?"Telefono mancante":"Non inviato"}</span></div></div>`:""}
           ${b.notes?`<div class="detail-line"><div class="k">Note</div><div class="v"><span>${esc(b.notes)}</span></div></div>`:""}
           <div class="detail-actions">
+            <button type="button" data-action="people" data-reference="${esc(b.reference)}">Modifica persone</button>
             ${!b.arrived&&b.effectiveStatus==="REQUESTED"?`<button type="button" class="confirm" data-action="confirm" data-reference="${esc(b.reference)}">Conferma</button>`
               :b.effectiveStatus==="CONFIRMED"&&waStatus&&waStatus!=="sent"&&b.customer?.phone?`<button type="button" class="confirm" data-action="confirm" data-reference="${esc(b.reference)}">Invia conferma WhatsApp</button>`:""}
             ${b.groupId?(b.arrived?"":`<button type="button" class="cancel" data-action="cancel" data-group="true" data-reference="${esc(b.reference)}">Annulla tavolata</button>`)
@@ -830,6 +845,44 @@ async function moveTable(reference,button=null){
     if(select)select.disabled=false;
   }
 }
+function updatePeopleCapacityNote(){
+  if(!editPeopleBooking)return;
+  const people=Number($("peopleCount").value);
+  const over=Number.isInteger(people)&&people>editPeopleBooking.capacity;
+  $("peopleCapacityNote").textContent=over
+    ?`Normalmente ${editPeopleBooking.capacity} persone: stai inserendo ${people} persone, va bene se aggiungi sedie.`
+    :"";
+  $("peopleCapacityNote").style.color=over?"#ffb35c":"";
+}
+function openPeople(reference){
+  const b=(tablesData?.bookings||[]).find(x=>x.reference===reference);
+  if(!b){showToast("Prenotazione non trovata: aggiorna il pannello.",true);return}
+  const capacity=b.groupId
+    ?(tablesData.tables||[]).filter(t=>(b.groupTableIds||[]).includes(t.id)).reduce((sum,t)=>sum+(Number(t.capacity)||0),0)
+    :(Number(b.tableCapacity)||0);
+  editPeopleBooking={reference,capacity};
+  const surname=b.customer?.lastName||b.customer?.name||"Cliente";
+  $("peopleWhere").textContent=`${surname} · ${b.tableLabel||""} · ${b.time} · normalmente ${capacity} persone`;
+  $("peopleCount").value=b.groupId?(b.groupPeople||b.people):b.people;
+  $("peopleErr").textContent="";
+  updatePeopleCapacityNote();
+  $("peopleDialog").showModal();
+  setTimeout(()=>{$("peopleCount").focus();$("peopleCount").select()},50);
+}
+async function savePeople(){
+  if(!editPeopleBooking)return;
+  const people=Number($("peopleCount").value);
+  if(!Number.isInteger(people)||people<1||people>30){$("peopleErr").textContent="Persone da 1 a 30.";return}
+  $("peopleSave").disabled=true;
+  try{
+    const data=await api("admin-table-people",{method:"POST",body:JSON.stringify({reference:editPeopleBooking.reference,people})});
+    $("peopleDialog").close();
+    if(!applyTablesOverview(data))await load(true);
+    showToast(`Persone aggiornate: ${people}.`);
+    editPeopleBooking=null;
+  }catch(e){$("peopleErr").textContent=e.message}
+  finally{$("peopleSave").disabled=false}
+}
 function showAccess(message=""){
   $("app").hidden=true;$("access").hidden=false;
   $("accessErr").textContent=message;
@@ -860,6 +913,7 @@ $("tables").addEventListener("click",event=>{
   if(!button||button.disabled)return;
   const reference=button.dataset.reference;
   if(button.dataset.action==="info"){event.preventDefault();toggleDetails(reference,button);return}
+  if(button.dataset.action==="people"){event.preventDefault();openPeople(reference);return}
   if(button.dataset.action==="move"){event.preventDefault();moveTable(reference,button);return}
   if(button.dataset.action==="confirm"){event.preventDefault();act("confirm",reference,button);return}
   if(button.dataset.action==="cancel"){
@@ -886,6 +940,9 @@ $("groupCancel").onclick=()=>$("groupDialog").close();
 $("groupSave").onclick=saveGroup;
 $("groupShift").onchange=renderGroupTables;
 $("groupPeople").oninput=renderGroupTables;
+$("peopleCancel").onclick=()=>$("peopleDialog").close();
+$("peopleSave").onclick=savePeople;
+$("peopleCount").oninput=updatePeopleCapacityNote;
 $("refresh").onclick=()=>load(true);
 $("orderAlert").onclick=()=>showTab($("orderAlert").dataset.target||"asporto");
 $("notifyToggle").onclick=async()=>{
