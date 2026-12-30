@@ -261,7 +261,8 @@ main{padding-top:30px}
   <label for="manualPhone">Telefono (facoltativo)</label>
   <input id="manualPhone" type="tel" autocomplete="tel" placeholder="Telefono">
   <label for="manualPeople">Persone</label>
-  <input id="manualPeople" type="number" min="1" step="1" inputmode="numeric">
+  <input id="manualPeople" type="number" min="1" max="30" step="1" inputmode="numeric">
+  <p class="mut" id="manualCapacityNote"></p>
   <label for="manualShift">Turno</label>
   <select id="manualShift"></select>
   <p class="err" id="manualErr"></p>
@@ -545,7 +546,7 @@ function freeCompatible(b){
     const xs=Date.parse(x.startsAt), xe=Date.parse(x.endsAt);
     return Number.isFinite(start)&&Number.isFinite(xs)?start<xe&&xs<end:x.time===b.time;
   }).map(x=>x.tableId));
-  return (tablesData.tables||[]).filter(t=>t.id!==b.tableId&&t.capacity>=b.people&&!occ.has(t.id));
+  return (tablesData.tables||[]).filter(t=>t.id!==b.tableId&&!occ.has(t.id));
 }
 function shiftInterval(date,time){const start=Date.parse(date+"T"+time+":00");return[start,start+90*60000]}
 function tableFreeAt(t,date,time){
@@ -556,14 +557,22 @@ function tableFreeAt(t,date,time){
     return Number.isFinite(bs)&&Number.isFinite(be)?start<be&&bs<end:b.time===time;
   });
 }
+function updateManualCapacityNote(){
+  if(!manualTable)return;
+  const people=Number($("manualPeople").value);
+  $("manualCapacityNote").textContent=Number.isInteger(people)&&people>manualTable.capacity
+    ?`Tavolo normalmente per ${manualTable.capacity}: stai inserendo ${people} persone, va bene se aggiungi una sedia.`
+    :"";
+  $("manualCapacityNote").style.color=Number.isInteger(people)&&people>manualTable.capacity?"#ffb35c":"";
+}
 function openManual(tableId,preferredShift){
   const t=(tablesData.tables||[]).find(x=>x.id===tableId); if(!t)return;
   manualTable=t;
   const free=(tablesData.shiftTimes||[]).filter(time=>tableFreeAt(t,tablesData.date,time));
   if(!free.length){$("err").textContent=tableLabel(t)+" è occupato in tutti i turni.";return}
-  $("manualWhere").textContent=`${tableLabel(t)} · ${tablesData.date} · max ${t.capacity} persone`;
+  $("manualWhere").textContent=`${tableLabel(t)} · ${tablesData.date} · normalmente max ${t.capacity} persone`;
   $("manualName").value="";$("manualPhone").value="";
-  $("manualPeople").value=Math.min(2,t.capacity);$("manualPeople").max=t.capacity;
+  $("manualPeople").value=Math.min(2,t.capacity);$("manualPeople").max=30;updateManualCapacityNote();
   $("manualShift").innerHTML=free.map(time=>`<option value="${time}">${time}</option>`).join("");
   $("manualShift").value=free.includes(preferredShift)?preferredShift:free[0];
   $("manualErr").textContent="";
@@ -573,7 +582,7 @@ async function saveManual(){
   if(!manualTable)return;
   const name=$("manualName").value.trim(), people=Number($("manualPeople").value);
   if(name.length<2){$("manualErr").textContent="Scrivi il nome del cliente.";$("manualName").focus();return}
-  if(!Number.isInteger(people)||people<1||people>manualTable.capacity){$("manualErr").textContent=`Persone da 1 a ${manualTable.capacity}.`;return}
+  if(!Number.isInteger(people)||people<1||people>30){$("manualErr").textContent="Persone da 1 a 30.";return}
   $("manualSave").disabled=true;
   try{
     const data=await api("admin-table-create",{method:"POST",body:JSON.stringify({
@@ -601,9 +610,9 @@ function renderGroupTables(){
   const capacity=chosen.reduce((sum,t)=>sum+t.capacity,0);
   const people=Number($("groupPeople").value)||0;
   $("groupSummary").textContent=chosen.length
-    ?`${chosen.length} tavoli scelti · tengono ${capacity} persone${people>capacity?" — NON bastano per "+people+", aggiungi un tavolo":""}`
+    ?`${chosen.length} tavoli scelti · normalmente tengono ${capacity} persone${people>capacity?" · stai inserendo "+people+" persone, va bene se aggiungi sedie":""}`
     :"Tocca i tavoli da unire (almeno 2).";
-  $("groupSummary").style.color=people>capacity&&chosen.length?"#ff9c9c":"";
+  $("groupSummary").style.color=people>capacity&&chosen.length?"#ffb35c":"";
 }
 function toggleGroupTable(id,on){
   if(on)groupSelected.add(id);else groupSelected.delete(id);
@@ -624,10 +633,8 @@ async function saveGroup(){
   const name=$("groupName").value.trim(), people=Number($("groupPeople").value);
   const tableIds=[...groupSelected];
   if(name.length<2){$("groupErr").textContent="Scrivi il nome del cliente.";$("groupName").focus();return}
-  if(!Number.isInteger(people)||people<2){$("groupErr").textContent="Indica le persone in totale.";return}
+  if(!Number.isInteger(people)||people<2||people>30){$("groupErr").textContent="Indica le persone in totale, da 2 a 30.";return}
   if(tableIds.length<2){$("groupErr").textContent="Scegli almeno 2 tavoli liberi.";return}
-  const capacity=(tablesData.tables||[]).filter(t=>groupSelected.has(t.id)).reduce((sum,t)=>sum+t.capacity,0);
-  if(people>capacity){$("groupErr").textContent=`I tavoli scelti tengono ${capacity} persone: aggiungi un tavolo.`;return}
   $("groupSave").disabled=true;
   try{
     const data=await api("admin-table-group-create",{method:"POST",body:JSON.stringify({
@@ -873,6 +880,7 @@ $("tab-asporto").onclick=()=>showTab("asporto");
 showTab(tab);
 $("manualCancel").onclick=()=>$("manualDialog").close();
 $("manualSave").onclick=saveManual;
+$("manualPeople").oninput=updateManualCapacityNote;
 $("groupOpen").onclick=openGroup;
 $("groupCancel").onclick=()=>$("groupDialog").close();
 $("groupSave").onclick=saveGroup;
