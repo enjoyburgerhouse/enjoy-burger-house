@@ -663,18 +663,22 @@ async function saveGroup(){
 function renderTables(data){
   tablesData=data;
   const activeBookings=(data.bookings||[]).filter(b=>["REQUESTED","CONFIRMED"].includes(b.effectiveStatus));
-  // Totale persone di tutta la serata (tutti i turni, anche da confermare
-  // e già arrivate). Una tavolata ha un record per tavolo unito con lo
-  // stesso groupId e groupPeople totale: va contata una sola volta.
+  // Totale persone di tutta la serata: cresce man mano e NON scende quando
+  // i clienti vanno via. Conta le confermate anche dopo la fine del turno
+  // (archivio del giorno) e le richieste ancora da confermare; non conta
+  // annullate e richieste scadute mai confermate. Tavolata una sola volta.
   const countedGroups=new Set();
   let totalPeople=0;
-  for(const b of activeBookings){
+  for(const b of (data.bookings||[])){
+    const counts=b.status==="CONFIRMED"||(b.status==="REQUESTED"&&b.effectiveStatus==="REQUESTED");
+    if(!counts)continue;
     if(b.groupId){
       if(countedGroups.has(b.groupId))continue;
       countedGroups.add(b.groupId);
       totalPeople+=Number(b.groupPeople||b.people)||0;
     }else totalPeople+=Number(b.people)||0;
   }
+  if(Number.isFinite(Number(data.summary?.eveningPeople)))totalPeople=Number(data.summary.eveningPeople);
   $("totalPeople").innerHTML=`Totale serata · <b>${totalPeople} ${totalPeople===1?"persona":"persone"}</b>`;
   const extraTimes=[...new Set(activeBookings.map(b=>b.time).filter(t=>t&&!(data.shiftTimes||[]).includes(t)))].sort();
   // Turni solo sabato e domenica (doppio turno): gli altri giorni niente
